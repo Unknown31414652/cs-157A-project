@@ -38,16 +38,54 @@ public class BookStoreUI extends javax.swing.JFrame {
         bookCatToShopCartButton = new javax.swing.JButton();
         jScrollPane2 = new javax.swing.JScrollPane();
         jTable2 = new javax.swing.JTable();
+        bookCatToLogIn = new javax.swing.JButton();
+        jButton2 = new javax.swing.JButton();
+        bookCatToAccountOrders = new javax.swing.JButton();
+        bookCatToAccountReviews = new javax.swing.JButton();
         shoppingCart = new javax.swing.JPanel();
-        jLabel2 = new javax.swing.JLabel();
         shopCartToBookCatButton = new javax.swing.JButton();
-        login = new javax.swing.JPanel();
+        jScrollPane3 = new javax.swing.JScrollPane();
+        jTable3 = new javax.swing.JTable();
+        jTextArea1 = new javax.swing.JTextArea();
+        jTextArea2 = new javax.swing.JTextArea();
+        submitOrder = new javax.swing.JButton();
+        order = new javax.swing.JPanel();
+        addressTextField = new javax.swing.JTextField();
+        addressLabel = new javax.swing.JLabel();
+        saveAddressCheck = new javax.swing.JCheckBox();
+        cityTextField = new javax.swing.JTextField();
+        cityLabel = new javax.swing.JLabel();
+        stateTextField = new javax.swing.JTextField();
+        stateLabel = new javax.swing.JLabel();
+        zipcodeTextField = new javax.swing.JTextField();
+        zipcodeLabel = new javax.swing.JLabel();
+        purchaseBooksButton = new javax.swing.JButton();
+        jTextArea4 = new javax.swing.JTextArea();
+        jScrollPane5 = new javax.swing.JScrollPane();
+        jTable5 = new javax.swing.JTable();
+        removeBooksButton = new javax.swing.JButton();
+        orderToBookCat = new javax.swing.JButton();
+        signUp = new javax.swing.JPanel();
+        usernameTextField1 = new javax.swing.JTextField();
+        usernameLabel1 = new javax.swing.JLabel();
+        passwordTextField1 = new javax.swing.JTextField();
+        passwordLabel1 = new javax.swing.JLabel();
+        signUpButton = new javax.swing.JButton();
+        passwordTextField2 = new javax.swing.JTextField();
+        passwordLabel2 = new javax.swing.JLabel();
         securityPrivilegeREMOVELATER = new javax.swing.JComboBox<>();
+        signUpToBookCat1 = new javax.swing.JButton();
+        login = new javax.swing.JPanel();
         usernameTextField = new javax.swing.JTextField();
         usernameLabel = new javax.swing.JLabel();
         passwordTextField = new javax.swing.JTextField();
         passwordLabel = new javax.swing.JLabel();
         logInButton = new javax.swing.JButton();
+        loginToBookCat = new javax.swing.JButton();
+        accountOrders = new javax.swing.JPanel();
+        jScrollPane4 = new javax.swing.JScrollPane();
+        jTable4 = new javax.swing.JTable();
+        accOrdersToBookCat = new javax.swing.JButton();
 
         jTable1.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -67,7 +105,7 @@ public class BookStoreUI extends javax.swing.JFrame {
 
         mainPanel.setLayout(new java.awt.CardLayout());
 
-        bookCatToShopCartButton.setText("Go To Shopping Cart");
+        bookCatToShopCartButton.setText("Shopping Cart");
         bookCatToShopCartButton.addActionListener(this::bookCatToShopCartButtonActionPerformed);
 
         jTable2.setModel(new javax.swing.table.DefaultTableModel(
@@ -78,11 +116,11 @@ public class BookStoreUI extends javax.swing.JFrame {
                 {null, null, null, null, null, null}
             },
             new String [] {
-                "ISBN", "Title", "Author", "Genre", "Price", "Quantity"
+                "ISBN", "Title", "Author", "Genre", "Price", "# In Stock"
             }
         ) {
             Class[] types = new Class [] {
-                java.lang.Integer.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.Double.class, java.lang.Object.class
+                java.lang.Integer.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.Double.class, java.lang.Integer.class
             };
             boolean[] canEdit = new boolean [] {
                 false, false, false, false, false, false
@@ -98,97 +136,350 @@ public class BookStoreUI extends javax.swing.JFrame {
         });
         jScrollPane2.setViewportView(jTable2);
 
+        bookCatToLogIn.setText("Log In");
+        bookCatToLogIn.addActionListener(this::bookCatToLogInActionPerformed);
+
+        jButton2.setText("Sign Up");
+
+        bookCatToAccountOrders.setText("Orders");
+
+        bookCatToAccountReviews.setText("Reviews");
+
         javax.swing.GroupLayout bookCatalogLayout = new javax.swing.GroupLayout(bookCatalog);
         bookCatalog.setLayout(bookCatalogLayout);
         bookCatalogLayout.setHorizontalGroup(
             bookCatalogLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(bookCatalogLayout.createSequentialGroup()
-                .addContainerGap(196, Short.MAX_VALUE)
-                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 889, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(195, 195, 195))
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, bookCatalogLayout.createSequentialGroup()
-                .addGap(0, 0, Short.MAX_VALUE)
+                .addContainerGap(199, Short.MAX_VALUE)
+                .addGroup(bookCatalogLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                    .addGroup(bookCatalogLayout.createSequentialGroup()
+                        .addComponent(bookCatToAccountOrders)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(bookCatToAccountReviews)
+                        .addGap(589, 589, 589)
+                        .addComponent(bookCatToLogIn)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jButton2))
+                    .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 889, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 51, Short.MAX_VALUE)
                 .addComponent(bookCatToShopCartButton)
-                .addGap(60, 60, 60))
+                .addGap(35, 35, 35))
         );
         bookCatalogLayout.setVerticalGroup(
             bookCatalogLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(bookCatalogLayout.createSequentialGroup()
                 .addGap(43, 43, 43)
-                .addComponent(bookCatToShopCartButton)
-                .addGap(90, 90, 90)
+                .addGroup(bookCatalogLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(bookCatToShopCartButton)
+                    .addComponent(bookCatToLogIn)
+                    .addComponent(jButton2)
+                    .addComponent(bookCatToAccountOrders)
+                    .addComponent(bookCatToAccountReviews))
+                .addGap(65, 65, 65)
                 .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(137, Short.MAX_VALUE))
+                .addContainerGap(162, Short.MAX_VALUE))
         );
 
-        mainPanel.add(bookCatalog, "Book Catalog");
-
-        jLabel2.setText("This is the Shopping Cart");
+        mainPanel.add(bookCatalog, "bookCatalog");
 
         shopCartToBookCatButton.setText("Return to Catalog");
         shopCartToBookCatButton.addActionListener(this::shopCartToBookCatButtonActionPerformed);
+
+        jTable3.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null}
+            },
+            new String [] {
+                "Title", "Author", "Genre", "Quantity", "Unit Price"
+            }
+        ) {
+            Class[] types = new Class [] {
+                java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.Object.class, java.lang.Object.class
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+        });
+        jScrollPane3.setViewportView(jTable3);
+
+        jTextArea1.setColumns(20);
+        jTextArea1.setRows(5);
+        jTextArea1.setText("\nTotal Price:");
+
+        jTextArea2.setColumns(20);
+        jTextArea2.setRows(5);
+        jTextArea2.setText("\nTotal Quantity:");
+
+        submitOrder.setText("Continue to payment");
+        submitOrder.addActionListener(this::submitOrderActionPerformed);
 
         javax.swing.GroupLayout shoppingCartLayout = new javax.swing.GroupLayout(shoppingCart);
         shoppingCart.setLayout(shoppingCartLayout);
         shoppingCartLayout.setHorizontalGroup(
             shoppingCartLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, shoppingCartLayout.createSequentialGroup()
-                .addContainerGap(573, Short.MAX_VALUE)
-                .addComponent(jLabel2)
-                .addGap(575, 575, 575))
             .addGroup(shoppingCartLayout.createSequentialGroup()
                 .addGap(66, 66, 66)
                 .addComponent(shopCartToBookCatButton)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, shoppingCartLayout.createSequentialGroup()
+                .addContainerGap(191, Short.MAX_VALUE)
+                .addGroup(shoppingCartLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 908, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(shoppingCartLayout.createSequentialGroup()
+                        .addComponent(jTextArea2, javax.swing.GroupLayout.PREFERRED_SIZE, 174, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jTextArea1, javax.swing.GroupLayout.PREFERRED_SIZE, 175, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(submitOrder))
+                .addGap(181, 181, 181))
         );
         shoppingCartLayout.setVerticalGroup(
             shoppingCartLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, shoppingCartLayout.createSequentialGroup()
                 .addGap(48, 48, 48)
                 .addComponent(shopCartToBookCatButton)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 289, Short.MAX_VALUE)
-                .addComponent(jLabel2)
-                .addGap(344, 344, 344))
+                .addGap(51, 51, 51)
+                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 370, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addGroup(shoppingCartLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jTextArea1, javax.swing.GroupLayout.PREFERRED_SIZE, 51, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jTextArea2, javax.swing.GroupLayout.PREFERRED_SIZE, 51, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(42, 42, 42)
+                .addComponent(submitOrder)
+                .addContainerGap(94, Short.MAX_VALUE))
         );
 
-        mainPanel.add(shoppingCart, "Shopping Cart");
+        mainPanel.add(shoppingCart, "shoppingCart");
+
+        addressTextField.addActionListener(this::addressTextFieldActionPerformed);
+
+        addressLabel.setText("Address");
+
+        saveAddressCheck.setText("Save my address for future orders");
+        saveAddressCheck.addActionListener(this::saveAddressCheckActionPerformed);
+
+        cityLabel.setText("City");
+
+        stateLabel.setText("State");
+
+        zipcodeLabel.setText("ZIP Code");
+
+        purchaseBooksButton.setText("Purchase Books");
+
+        jTextArea4.setColumns(20);
+        jTextArea4.setRows(5);
+        jTextArea4.setText("\nTotal Price:");
+
+        jTable5.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null}
+            },
+            new String [] {
+                "Title", "Author", "Genre", "Quantity", "Unit Price"
+            }
+        ) {
+            Class[] types = new Class [] {
+                java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.Object.class, java.lang.Object.class
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+        });
+        jScrollPane5.setViewportView(jTable5);
+
+        removeBooksButton.setText("Remove All Books");
+
+        orderToBookCat.setText("Back to Catalog");
+        orderToBookCat.addActionListener(this::orderToBookCatActionPerformed);
+
+        javax.swing.GroupLayout orderLayout = new javax.swing.GroupLayout(order);
+        order.setLayout(orderLayout);
+        orderLayout.setHorizontalGroup(
+            orderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, orderLayout.createSequentialGroup()
+                .addGroup(orderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(orderLayout.createSequentialGroup()
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(removeBooksButton))
+                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, orderLayout.createSequentialGroup()
+                        .addGap(64, 64, 64)
+                        .addGroup(orderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(orderLayout.createSequentialGroup()
+                                .addComponent(orderToBookCat)
+                                .addGap(0, 0, Short.MAX_VALUE))
+                            .addComponent(jScrollPane5, javax.swing.GroupLayout.DEFAULT_SIZE, 702, Short.MAX_VALUE))))
+                .addGap(18, 18, 18)
+                .addGroup(orderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(orderLayout.createSequentialGroup()
+                        .addGroup(orderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(addressLabel)
+                            .addComponent(cityLabel)
+                            .addComponent(stateLabel)
+                            .addComponent(zipcodeLabel))
+                        .addGap(18, 18, 18)
+                        .addGroup(orderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(addressTextField, javax.swing.GroupLayout.DEFAULT_SIZE, 319, Short.MAX_VALUE)
+                            .addComponent(saveAddressCheck)
+                            .addComponent(cityTextField)
+                            .addComponent(stateTextField)
+                            .addComponent(zipcodeTextField)))
+                    .addComponent(jTextArea4, javax.swing.GroupLayout.PREFERRED_SIZE, 175, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(purchaseBooksButton))
+                .addGap(111, 111, 111))
+        );
+        orderLayout.setVerticalGroup(
+            orderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(orderLayout.createSequentialGroup()
+                .addGap(62, 62, 62)
+                .addComponent(orderToBookCat)
+                .addGap(36, 36, 36)
+                .addGroup(orderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(orderLayout.createSequentialGroup()
+                        .addGroup(orderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(addressTextField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(addressLabel))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGroup(orderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(cityTextField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(cityLabel))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGroup(orderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(stateLabel)
+                            .addComponent(stateTextField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGroup(orderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(zipcodeTextField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(zipcodeLabel))
+                        .addGap(18, 18, 18)
+                        .addComponent(saveAddressCheck)
+                        .addGap(60, 60, 60)
+                        .addComponent(jTextArea4, javax.swing.GroupLayout.PREFERRED_SIZE, 51, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(58, 58, 58)
+                        .addComponent(purchaseBooksButton))
+                    .addComponent(jScrollPane5, javax.swing.GroupLayout.PREFERRED_SIZE, 476, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(removeBooksButton)
+                .addContainerGap(88, Short.MAX_VALUE))
+        );
+
+        mainPanel.add(order, "order");
+
+        usernameTextField1.addActionListener(this::usernameTextField1ActionPerformed);
+
+        usernameLabel1.setText("Username");
+
+        passwordLabel1.setText("Password");
+
+        signUpButton.setText("Sign In");
+        signUpButton.addActionListener(this::signUpButtonActionPerformed);
+
+        passwordTextField2.addActionListener(this::passwordTextField2ActionPerformed);
+
+        passwordLabel2.setText("Confirm Password");
 
         securityPrivilegeREMOVELATER.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "User", "Admin" }));
-        securityPrivilegeREMOVELATER.addActionListener(this::securityPrivilegeREMOVELATERActionPerformed);
 
-        usernameTextField.setText("jTextField1");
+        signUpToBookCat1.setText("Back to Catalog");
+        signUpToBookCat1.addActionListener(this::signUpToBookCat1ActionPerformed);
+
+        javax.swing.GroupLayout signUpLayout = new javax.swing.GroupLayout(signUp);
+        signUp.setLayout(signUpLayout);
+        signUpLayout.setHorizontalGroup(
+            signUpLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(signUpLayout.createSequentialGroup()
+                .addGroup(signUpLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(signUpLayout.createSequentialGroup()
+                        .addGap(468, 468, 468)
+                        .addGroup(signUpLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(passwordLabel2)
+                            .addComponent(usernameLabel1)
+                            .addComponent(passwordLabel1))
+                        .addGap(18, 18, 18)
+                        .addGroup(signUpLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(securityPrivilegeREMOVELATER, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(passwordTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 266, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGroup(signUpLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                .addComponent(usernameTextField1)
+                                .addComponent(passwordTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 266, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(signUpLayout.createSequentialGroup()
+                                .addGap(36, 36, 36)
+                                .addComponent(signUpButton))))
+                    .addGroup(signUpLayout.createSequentialGroup()
+                        .addGap(109, 109, 109)
+                        .addComponent(signUpToBookCat1)))
+                .addContainerGap(431, Short.MAX_VALUE))
+        );
+        signUpLayout.setVerticalGroup(
+            signUpLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(signUpLayout.createSequentialGroup()
+                .addGap(89, 89, 89)
+                .addComponent(signUpToBookCat1)
+                .addGap(105, 105, 105)
+                .addGroup(signUpLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(usernameTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(usernameLabel1))
+                .addGap(27, 27, 27)
+                .addGroup(signUpLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(passwordTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(passwordLabel1))
+                .addGap(10, 10, 10)
+                .addGroup(signUpLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(passwordLabel2)
+                    .addComponent(passwordTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addComponent(securityPrivilegeREMOVELATER, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(25, 25, 25)
+                .addComponent(signUpButton)
+                .addContainerGap(312, Short.MAX_VALUE))
+        );
+
+        mainPanel.add(signUp, "signUp");
 
         usernameLabel.setText("Username");
-
-        passwordTextField.setText("jTextField2");
 
         passwordLabel.setText("Password");
 
         logInButton.setText("Log In");
         logInButton.addActionListener(this::logInButtonActionPerformed);
 
+        loginToBookCat.setText("Back to Catalog");
+        loginToBookCat.addActionListener(this::loginToBookCatActionPerformed);
+
         javax.swing.GroupLayout loginLayout = new javax.swing.GroupLayout(login);
         login.setLayout(loginLayout);
         loginLayout.setHorizontalGroup(
             loginLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(loginLayout.createSequentialGroup()
-                .addGap(387, 387, 387)
                 .addGroup(loginLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(usernameLabel)
-                    .addComponent(passwordLabel))
-                .addGap(18, 18, 18)
-                .addGroup(loginLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(logInButton)
-                    .addGroup(loginLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                        .addComponent(usernameTextField, javax.swing.GroupLayout.DEFAULT_SIZE, 266, Short.MAX_VALUE)
-                        .addComponent(passwordTextField)
-                        .addComponent(securityPrivilegeREMOVELATER, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(loginLayout.createSequentialGroup()
+                        .addGap(387, 387, 387)
+                        .addGroup(loginLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(usernameLabel)
+                            .addComponent(passwordLabel))
+                        .addGap(18, 18, 18)
+                        .addGroup(loginLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(logInButton)
+                            .addGroup(loginLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                .addComponent(usernameTextField, javax.swing.GroupLayout.DEFAULT_SIZE, 266, Short.MAX_VALUE)
+                                .addComponent(passwordTextField))))
+                    .addGroup(loginLayout.createSequentialGroup()
+                        .addGap(117, 117, 117)
+                        .addComponent(loginToBookCat)))
                 .addContainerGap(556, Short.MAX_VALUE))
         );
         loginLayout.setVerticalGroup(
             loginLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, loginLayout.createSequentialGroup()
-                .addGap(179, 179, 179)
+                .addGap(63, 63, 63)
+                .addComponent(loginToBookCat)
+                .addGap(93, 93, 93)
                 .addGroup(loginLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(usernameTextField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(usernameLabel))
@@ -196,24 +487,73 @@ public class BookStoreUI extends javax.swing.JFrame {
                 .addGroup(loginLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(passwordTextField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(passwordLabel))
-                .addGap(18, 18, 18)
-                .addComponent(securityPrivilegeREMOVELATER, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
+                .addGap(58, 58, 58)
                 .addComponent(logInButton)
                 .addContainerGap(404, Short.MAX_VALUE))
         );
 
-        mainPanel.add(login, "Login");
+        mainPanel.add(login, "login");
+
+        jTable4.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "# of Books", "Price", "Order Date", "Status"
+            }
+        ) {
+            Class[] types = new Class [] {
+                java.lang.Integer.class, java.lang.Double.class, java.lang.String.class, java.lang.String.class
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+        });
+        jScrollPane4.setViewportView(jTable4);
+
+        accOrdersToBookCat.setText("Back to Catalog");
+        accOrdersToBookCat.addActionListener(this::accOrdersToBookCatActionPerformed);
+
+        javax.swing.GroupLayout accountOrdersLayout = new javax.swing.GroupLayout(accountOrders);
+        accountOrders.setLayout(accountOrdersLayout);
+        accountOrdersLayout.setHorizontalGroup(
+            accountOrdersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(accountOrdersLayout.createSequentialGroup()
+                .addGap(188, 188, 188)
+                .addGroup(accountOrdersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(accOrdersToBookCat)
+                    .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, 914, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(178, Short.MAX_VALUE))
+        );
+        accountOrdersLayout.setVerticalGroup(
+            accountOrdersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(accountOrdersLayout.createSequentialGroup()
+                .addGap(76, 76, 76)
+                .addComponent(accOrdersToBookCat)
+                .addGap(40, 40, 40)
+                .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(154, Short.MAX_VALUE))
+        );
+
+        mainPanel.add(accountOrders, "accountOrders");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(mainPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(mainPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(mainPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(mainPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
         );
 
         pack();
@@ -221,22 +561,62 @@ public class BookStoreUI extends javax.swing.JFrame {
 
     private void shopCartToBookCatButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_shopCartToBookCatButtonActionPerformed
         java.awt.CardLayout card = (java.awt.CardLayout) mainPanel.getLayout();
-        card.show(mainPanel, "Book Catalog");
+        card.show(mainPanel, "bookCatalog");
     }//GEN-LAST:event_shopCartToBookCatButtonActionPerformed
 
     private void bookCatToShopCartButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bookCatToShopCartButtonActionPerformed
         java.awt.CardLayout card = (java.awt.CardLayout) mainPanel.getLayout();
-        card.show(mainPanel, "Shopping Cart");                                        
+        card.show(mainPanel, "shoppingCart");                                        
 
     }//GEN-LAST:event_bookCatToShopCartButtonActionPerformed
-
-    private void securityPrivilegeREMOVELATERActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_securityPrivilegeREMOVELATERActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_securityPrivilegeREMOVELATERActionPerformed
 
     private void logInButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_logInButtonActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_logInButtonActionPerformed
+
+    private void submitOrderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_submitOrderActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_submitOrderActionPerformed
+
+    private void saveAddressCheckActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveAddressCheckActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_saveAddressCheckActionPerformed
+
+    private void addressTextFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addressTextFieldActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_addressTextFieldActionPerformed
+
+    private void bookCatToLogInActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bookCatToLogInActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_bookCatToLogInActionPerformed
+
+    private void signUpButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_signUpButtonActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_signUpButtonActionPerformed
+
+    private void passwordTextField2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_passwordTextField2ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_passwordTextField2ActionPerformed
+
+    private void usernameTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_usernameTextField1ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_usernameTextField1ActionPerformed
+
+    private void accOrdersToBookCatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_accOrdersToBookCatActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_accOrdersToBookCatActionPerformed
+
+    private void loginToBookCatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_loginToBookCatActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_loginToBookCatActionPerformed
+
+    private void signUpToBookCat1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_signUpToBookCat1ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_signUpToBookCat1ActionPerformed
+
+    private void orderToBookCatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_orderToBookCatActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_orderToBookCatActionPerformed
                                                         
 
     /**
@@ -265,22 +645,60 @@ public class BookStoreUI extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton accOrdersToBookCat;
+    private javax.swing.JPanel accountOrders;
+    private javax.swing.JLabel addressLabel;
+    private javax.swing.JTextField addressTextField;
+    private javax.swing.JButton bookCatToAccountOrders;
+    private javax.swing.JButton bookCatToAccountReviews;
+    private javax.swing.JButton bookCatToLogIn;
     private javax.swing.JButton bookCatToShopCartButton;
     private javax.swing.JPanel bookCatalog;
-    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel cityLabel;
+    private javax.swing.JTextField cityTextField;
+    private javax.swing.JButton jButton2;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JScrollPane jScrollPane3;
+    private javax.swing.JScrollPane jScrollPane4;
+    private javax.swing.JScrollPane jScrollPane5;
     private javax.swing.JTable jTable1;
     private javax.swing.JTable jTable2;
+    private javax.swing.JTable jTable3;
+    private javax.swing.JTable jTable4;
+    private javax.swing.JTable jTable5;
+    private javax.swing.JTextArea jTextArea1;
+    private javax.swing.JTextArea jTextArea2;
+    private javax.swing.JTextArea jTextArea4;
     private javax.swing.JButton logInButton;
     private javax.swing.JPanel login;
+    private javax.swing.JButton loginToBookCat;
     private javax.swing.JPanel mainPanel;
+    private javax.swing.JPanel order;
+    private javax.swing.JButton orderToBookCat;
     private javax.swing.JLabel passwordLabel;
+    private javax.swing.JLabel passwordLabel1;
+    private javax.swing.JLabel passwordLabel2;
     private javax.swing.JTextField passwordTextField;
+    private javax.swing.JTextField passwordTextField1;
+    private javax.swing.JTextField passwordTextField2;
+    private javax.swing.JButton purchaseBooksButton;
+    private javax.swing.JButton removeBooksButton;
+    private javax.swing.JCheckBox saveAddressCheck;
     private javax.swing.JComboBox<String> securityPrivilegeREMOVELATER;
     private javax.swing.JButton shopCartToBookCatButton;
     private javax.swing.JPanel shoppingCart;
+    private javax.swing.JPanel signUp;
+    private javax.swing.JButton signUpButton;
+    private javax.swing.JButton signUpToBookCat1;
+    private javax.swing.JLabel stateLabel;
+    private javax.swing.JTextField stateTextField;
+    private javax.swing.JButton submitOrder;
     private javax.swing.JLabel usernameLabel;
+    private javax.swing.JLabel usernameLabel1;
     private javax.swing.JTextField usernameTextField;
+    private javax.swing.JTextField usernameTextField1;
+    private javax.swing.JLabel zipcodeLabel;
+    private javax.swing.JTextField zipcodeTextField;
     // End of variables declaration//GEN-END:variables
 }
