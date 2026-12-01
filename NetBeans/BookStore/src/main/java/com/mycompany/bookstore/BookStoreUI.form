@@ -89,7 +89,7 @@
                               <EmptySpace min="-2" pref="589" max="-2" attributes="0"/>
                               <Component id="bookCatToLogIn" min="-2" max="-2" attributes="0"/>
                               <EmptySpace max="-2" attributes="0"/>
-                              <Component id="jButton2" min="-2" max="-2" attributes="0"/>
+                              <Component id="bookCatToSignUp" min="-2" max="-2" attributes="0"/>
                           </Group>
                           <Component id="jScrollPane2" min="-2" pref="889" max="-2" attributes="0"/>
                       </Group>
@@ -106,7 +106,7 @@
                       <Group type="103" groupAlignment="3" attributes="0">
                           <Component id="bookCatToShopCartButton" alignment="3" min="-2" max="-2" attributes="0"/>
                           <Component id="bookCatToLogIn" alignment="3" min="-2" max="-2" attributes="0"/>
-                          <Component id="jButton2" alignment="3" min="-2" max="-2" attributes="0"/>
+                          <Component id="bookCatToSignUp" alignment="3" min="-2" max="-2" attributes="0"/>
                           <Component id="bookCatToAccountOrders" alignment="3" min="-2" max="-2" attributes="0"/>
                           <Component id="bookCatToAccountReviews" alignment="3" min="-2" max="-2" attributes="0"/>
                       </Group>
@@ -157,15 +157,21 @@
                 <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="bookCatToLogInActionPerformed"/>
               </Events>
             </Component>
-            <Component class="javax.swing.JButton" name="jButton2">
+            <Component class="javax.swing.JButton" name="bookCatToSignUp">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Sign Up"/>
               </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="bookCatToSignUpActionPerformed"/>
+              </Events>
             </Component>
             <Component class="javax.swing.JButton" name="bookCatToAccountOrders">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Orders"/>
               </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="bookCatToAccountOrdersActionPerformed"/>
+              </Events>
             </Component>
             <Component class="javax.swing.JButton" name="bookCatToAccountReviews">
               <Properties>

@@ -39,7 +39,7 @@ public class BookStoreUI extends javax.swing.JFrame {
         jScrollPane2 = new javax.swing.JScrollPane();
         jTable2 = new javax.swing.JTable();
         bookCatToLogIn = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
+        bookCatToSignUp = new javax.swing.JButton();
         bookCatToAccountOrders = new javax.swing.JButton();
         bookCatToAccountReviews = new javax.swing.JButton();
         shoppingCart = new javax.swing.JPanel();
@@ -139,9 +139,11 @@ public class BookStoreUI extends javax.swing.JFrame {
         bookCatToLogIn.setText("Log In");
         bookCatToLogIn.addActionListener(this::bookCatToLogInActionPerformed);
 
-        jButton2.setText("Sign Up");
+        bookCatToSignUp.setText("Sign Up");
+        bookCatToSignUp.addActionListener(this::bookCatToSignUpActionPerformed);
 
         bookCatToAccountOrders.setText("Orders");
+        bookCatToAccountOrders.addActionListener(this::bookCatToAccountOrdersActionPerformed);
 
         bookCatToAccountReviews.setText("Reviews");
 
@@ -159,7 +161,7 @@ public class BookStoreUI extends javax.swing.JFrame {
                         .addGap(589, 589, 589)
                         .addComponent(bookCatToLogIn)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jButton2))
+                        .addComponent(bookCatToSignUp))
                     .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 889, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 51, Short.MAX_VALUE)
                 .addComponent(bookCatToShopCartButton)
@@ -172,7 +174,7 @@ public class BookStoreUI extends javax.swing.JFrame {
                 .addGroup(bookCatalogLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(bookCatToShopCartButton)
                     .addComponent(bookCatToLogIn)
-                    .addComponent(jButton2)
+                    .addComponent(bookCatToSignUp)
                     .addComponent(bookCatToAccountOrders)
                     .addComponent(bookCatToAccountReviews))
                 .addGap(65, 65, 65)
@@ -575,7 +577,8 @@ public class BookStoreUI extends javax.swing.JFrame {
     }//GEN-LAST:event_logInButtonActionPerformed
 
     private void submitOrderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_submitOrderActionPerformed
-        // TODO add your handling code here:
+        java.awt.CardLayout card = (java.awt.CardLayout) mainPanel.getLayout();
+        card.show(mainPanel, "order");   
     }//GEN-LAST:event_submitOrderActionPerformed
 
     private void saveAddressCheckActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveAddressCheckActionPerformed
@@ -587,7 +590,8 @@ public class BookStoreUI extends javax.swing.JFrame {
     }//GEN-LAST:event_addressTextFieldActionPerformed
 
     private void bookCatToLogInActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bookCatToLogInActionPerformed
-        // TODO add your handling code here:
+        java.awt.CardLayout card = (java.awt.CardLayout) mainPanel.getLayout();
+        card.show(mainPanel, "login");   
     }//GEN-LAST:event_bookCatToLogInActionPerformed
 
     private void signUpButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_signUpButtonActionPerformed
@@ -603,20 +607,34 @@ public class BookStoreUI extends javax.swing.JFrame {
     }//GEN-LAST:event_usernameTextField1ActionPerformed
 
     private void accOrdersToBookCatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_accOrdersToBookCatActionPerformed
-        // TODO add your handling code here:
+        java.awt.CardLayout card = (java.awt.CardLayout) mainPanel.getLayout();
+        card.show(mainPanel, "bookCatalog");   
     }//GEN-LAST:event_accOrdersToBookCatActionPerformed
 
     private void loginToBookCatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_loginToBookCatActionPerformed
-        // TODO add your handling code here:
+        java.awt.CardLayout card = (java.awt.CardLayout) mainPanel.getLayout();
+        card.show(mainPanel, "bookCatalog");   
     }//GEN-LAST:event_loginToBookCatActionPerformed
 
     private void signUpToBookCat1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_signUpToBookCat1ActionPerformed
-        // TODO add your handling code here:
+        java.awt.CardLayout card = (java.awt.CardLayout) mainPanel.getLayout();
+        card.show(mainPanel, "bookCatalog");   
     }//GEN-LAST:event_signUpToBookCat1ActionPerformed
 
     private void orderToBookCatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_orderToBookCatActionPerformed
-        // TODO add your handling code here:
+        java.awt.CardLayout card = (java.awt.CardLayout) mainPanel.getLayout();
+        card.show(mainPanel, "bookCatalog");   
     }//GEN-LAST:event_orderToBookCatActionPerformed
+
+    private void bookCatToAccountOrdersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bookCatToAccountOrdersActionPerformed
+        java.awt.CardLayout card = (java.awt.CardLayout) mainPanel.getLayout();
+        card.show(mainPanel, "accountOrders");   
+    }//GEN-LAST:event_bookCatToAccountOrdersActionPerformed
+
+    private void bookCatToSignUpActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bookCatToSignUpActionPerformed
+        java.awt.CardLayout card = (java.awt.CardLayout) mainPanel.getLayout();
+        card.show(mainPanel, "signUp");   
+    }//GEN-LAST:event_bookCatToSignUpActionPerformed
                                                         
 
     /**
@@ -653,10 +671,10 @@ public class BookStoreUI extends javax.swing.JFrame {
     private javax.swing.JButton bookCatToAccountReviews;
     private javax.swing.JButton bookCatToLogIn;
     private javax.swing.JButton bookCatToShopCartButton;
+    private javax.swing.JButton bookCatToSignUp;
     private javax.swing.JPanel bookCatalog;
     private javax.swing.JLabel cityLabel;
     private javax.swing.JTextField cityTextField;
-    private javax.swing.JButton jButton2;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
