@@ -11,6 +11,6 @@ package com.mycompany.bookstore;
 public class BookStore {
 
     public static void main(String[] args) {
-        System.out.println("Hello World!");
+        BookStoreUI.main(args);
     }
 }
