@@ -82,7 +82,7 @@ public class AuthService extends BaseService {
         });
     }
 
-    private static void checkPassword(String password) {
+    public static void checkPassword(String password) {
         if (password == null || password.length() < MIN_PASSWORD) {
             throw new BookstoreException("Password must be at least " + MIN_PASSWORD + " characters.");
         }

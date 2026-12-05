@@ -80,20 +80,22 @@
             <DimensionLayout dim="0">
               <Group type="103" groupAlignment="0" attributes="0">
                   <Group type="102" alignment="1" attributes="0">
-                      <EmptySpace pref="199" max="32767" attributes="0"/>
-                      <Group type="103" groupAlignment="1" max="-2" attributes="0">
-                          <Group type="102" attributes="0">
+                      <EmptySpace pref="113" max="32767" attributes="0"/>
+                      <Group type="103" groupAlignment="0" attributes="0">
+                          <Group type="102" alignment="1" attributes="0">
                               <Component id="bookCatToAccountOrders" min="-2" max="-2" attributes="0"/>
                               <EmptySpace max="-2" attributes="0"/>
                               <Component id="bookCatToAccountReviews" min="-2" max="-2" attributes="0"/>
-                              <EmptySpace min="-2" pref="589" max="-2" attributes="0"/>
+                              <EmptySpace min="-2" pref="577" max="-2" attributes="0"/>
+                              <Component id="bookCatToRegisterAdmin" min="-2" max="-2" attributes="0"/>
+                              <EmptySpace max="-2" attributes="0"/>
                               <Component id="bookCatToLogIn" min="-2" max="-2" attributes="0"/>
                               <EmptySpace max="-2" attributes="0"/>
-                              <Component id="bookCatToSignUp" min="-2" max="-2" attributes="0"/>
+                              <Component id="bookCatToSignUpOrSignOut" min="-2" max="-2" attributes="0"/>
                           </Group>
-                          <Component id="jScrollPane2" min="-2" pref="889" max="-2" attributes="0"/>
+                          <Component id="jScrollPane2" alignment="1" min="-2" pref="917" max="-2" attributes="0"/>
                       </Group>
-                      <EmptySpace pref="51" max="32767" attributes="0"/>
+                      <EmptySpace pref="32" max="32767" attributes="0"/>
                       <Component id="bookCatToShopCartButton" min="-2" max="-2" attributes="0"/>
                       <EmptySpace min="-2" pref="35" max="-2" attributes="0"/>
                   </Group>
@@ -106,9 +108,10 @@
                       <Group type="103" groupAlignment="3" attributes="0">
                           <Component id="bookCatToShopCartButton" alignment="3" min="-2" max="-2" attributes="0"/>
                           <Component id="bookCatToLogIn" alignment="3" min="-2" max="-2" attributes="0"/>
-                          <Component id="bookCatToSignUp" alignment="3" min="-2" max="-2" attributes="0"/>
+                          <Component id="bookCatToSignUpOrSignOut" alignment="3" min="-2" max="-2" attributes="0"/>
                           <Component id="bookCatToAccountOrders" alignment="3" min="-2" max="-2" attributes="0"/>
                           <Component id="bookCatToAccountReviews" alignment="3" min="-2" max="-2" attributes="0"/>
+                          <Component id="bookCatToRegisterAdmin" alignment="3" min="-2" max="-2" attributes="0"/>
                       </Group>
                       <EmptySpace min="-2" pref="65" max="-2" attributes="0"/>
                       <Component id="jScrollPane2" min="-2" max="-2" attributes="0"/>
@@ -157,12 +160,12 @@
                 <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="bookCatToLogInActionPerformed"/>
               </Events>
             </Component>
-            <Component class="javax.swing.JButton" name="bookCatToSignUp">
+            <Component class="javax.swing.JButton" name="bookCatToSignUpOrSignOut">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Sign Up"/>
               </Properties>
               <Events>
-                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="bookCatToSignUpActionPerformed"/>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="bookCatToSignUpOrSignOutActionPerformed"/>
               </Events>
             </Component>
             <Component class="javax.swing.JButton" name="bookCatToAccountOrders">
@@ -177,6 +180,14 @@
               <Properties>
                 <Property name="text" type="java.lang.String" value="Reviews"/>
               </Properties>
+            </Component>
+            <Component class="javax.swing.JButton" name="bookCatToRegisterAdmin">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Register Admin"/>
+              </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="bookCatToRegisterAdminActionPerformed"/>
+              </Events>
             </Component>
           </SubComponents>
         </Container>
@@ -486,19 +497,18 @@
                                   <Component id="passwordLabel2" min="-2" max="-2" attributes="0"/>
                                   <Component id="usernameLabel1" alignment="0" min="-2" max="-2" attributes="0"/>
                                   <Component id="passwordLabel1" alignment="0" min="-2" max="-2" attributes="0"/>
+                                  <Component id="emailLabel" min="-2" max="-2" attributes="0"/>
                               </Group>
                               <EmptySpace type="separate" max="-2" attributes="0"/>
                               <Group type="103" groupAlignment="0" attributes="0">
-                                  <Component id="securityPrivilegeREMOVELATER" min="-2" max="-2" attributes="0"/>
                                   <Component id="passwordTextField2" min="-2" pref="266" max="-2" attributes="0"/>
                                   <Group type="103" alignment="0" groupAlignment="0" max="-2" attributes="0">
                                       <Component id="usernameTextField1" alignment="0" max="32767" attributes="0"/>
                                       <Component id="passwordTextField1" alignment="0" min="-2" pref="266" max="-2" attributes="0"/>
+                                      <Component id="emailTextField" alignment="0" max="32767" attributes="0"/>
                                   </Group>
-                                  <Group type="102" alignment="0" attributes="0">
-                                      <EmptySpace min="-2" pref="36" max="-2" attributes="0"/>
-                                      <Component id="signUpButton" min="-2" max="-2" attributes="0"/>
-                                  </Group>
+                                  <Component id="passwordsWarningLabel" alignment="0" min="-2" max="-2" attributes="0"/>
+                                  <Component id="statusWarningLabel" alignment="0" min="-2" max="-2" attributes="0"/>
                               </Group>
                           </Group>
                           <Group type="102" alignment="0" attributes="0">
@@ -506,7 +516,12 @@
                               <Component id="signUpToBookCat1" min="-2" max="-2" attributes="0"/>
                           </Group>
                       </Group>
-                      <EmptySpace pref="431" max="32767" attributes="0"/>
+                      <EmptySpace pref="292" max="32767" attributes="0"/>
+                  </Group>
+                  <Group type="102" alignment="1" attributes="0">
+                      <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
+                      <Component id="signUpButton" min="-2" max="-2" attributes="0"/>
+                      <EmptySpace min="-2" pref="591" max="-2" attributes="0"/>
                   </Group>
               </Group>
             </DimensionLayout>
@@ -515,12 +530,19 @@
                   <Group type="102" alignment="0" attributes="0">
                       <EmptySpace min="-2" pref="89" max="-2" attributes="0"/>
                       <Component id="signUpToBookCat1" min="-2" max="-2" attributes="0"/>
-                      <EmptySpace min="-2" pref="105" max="-2" attributes="0"/>
+                      <EmptySpace min="-2" pref="57" max="-2" attributes="0"/>
+                      <Component id="statusWarningLabel" min="-2" max="-2" attributes="0"/>
+                      <EmptySpace max="-2" attributes="0"/>
                       <Group type="103" groupAlignment="3" attributes="0">
                           <Component id="usernameTextField1" alignment="3" min="-2" max="-2" attributes="0"/>
                           <Component id="usernameLabel1" alignment="3" min="-2" max="-2" attributes="0"/>
                       </Group>
-                      <EmptySpace min="-2" pref="27" max="-2" attributes="0"/>
+                      <EmptySpace max="-2" attributes="0"/>
+                      <Group type="103" groupAlignment="3" attributes="0">
+                          <Component id="emailTextField" alignment="3" min="-2" max="-2" attributes="0"/>
+                          <Component id="emailLabel" alignment="3" min="-2" max="-2" attributes="0"/>
+                      </Group>
+                      <EmptySpace min="-2" pref="25" max="-2" attributes="0"/>
                       <Group type="103" groupAlignment="3" attributes="0">
                           <Component id="passwordTextField1" alignment="3" min="-2" max="-2" attributes="0"/>
                           <Component id="passwordLabel1" alignment="3" min="-2" max="-2" attributes="0"/>
@@ -530,11 +552,11 @@
                           <Component id="passwordLabel2" alignment="3" min="-2" max="-2" attributes="0"/>
                           <Component id="passwordTextField2" alignment="3" min="-2" max="-2" attributes="0"/>
                       </Group>
-                      <EmptySpace type="separate" max="-2" attributes="0"/>
-                      <Component id="securityPrivilegeREMOVELATER" min="-2" max="-2" attributes="0"/>
-                      <EmptySpace min="-2" pref="25" max="-2" attributes="0"/>
+                      <EmptySpace max="-2" attributes="0"/>
+                      <Component id="passwordsWarningLabel" min="-2" max="-2" attributes="0"/>
+                      <EmptySpace min="-2" pref="79" max="-2" attributes="0"/>
                       <Component id="signUpButton" min="-2" max="-2" attributes="0"/>
-                      <EmptySpace pref="312" max="32767" attributes="0"/>
+                      <EmptySpace pref="276" max="32767" attributes="0"/>
                   </Group>
               </Group>
             </DimensionLayout>
@@ -559,7 +581,7 @@
             </Component>
             <Component class="javax.swing.JButton" name="signUpButton">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Sign In"/>
+                <Property name="text" type="java.lang.String" value="Sign Up"/>
               </Properties>
               <Events>
                 <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="signUpButtonActionPerformed"/>
@@ -575,19 +597,6 @@
                 <Property name="text" type="java.lang.String" value="Confirm Password"/>
               </Properties>
             </Component>
-            <Component class="javax.swing.JComboBox" name="securityPrivilegeREMOVELATER">
-              <Properties>
-                <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-                  <StringArray count="2">
-                    <StringItem index="0" value="User"/>
-                    <StringItem index="1" value="Admin"/>
-                  </StringArray>
-                </Property>
-              </Properties>
-              <AuxValues>
-                <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;"/>
-              </AuxValues>
-            </Component>
             <Component class="javax.swing.JButton" name="signUpToBookCat1">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Back to Catalog"/>
@@ -595,6 +604,32 @@
               <Events>
                 <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="signUpToBookCat1ActionPerformed"/>
               </Events>
+            </Component>
+            <Component class="javax.swing.JTextField" name="emailTextField">
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="emailTextFieldActionPerformed"/>
+              </Events>
+            </Component>
+            <Component class="javax.swing.JLabel" name="emailLabel">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Email"/>
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JLabel" name="passwordsWarningLabel">
+              <Properties>
+                <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                  <Color blue="0" green="0" red="ff" type="rgb"/>
+                </Property>
+                <Property name="text" type="java.lang.String" value="Warning Label (Appears when passwords don&apos;t match or are invalid)"/>
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JLabel" name="statusWarningLabel">
+              <Properties>
+                <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                  <Color blue="0" green="0" red="ff" type="rgb"/>
+                </Property>
+                <Property name="text" type="java.lang.String" value="Warning Label (Appears when username, email, or password is invalid/taken)"/>
+              </Properties>
             </Component>
           </SubComponents>
         </Container>
@@ -613,16 +648,17 @@
                           <Group type="102" alignment="0" attributes="0">
                               <EmptySpace min="-2" pref="387" max="-2" attributes="0"/>
                               <Group type="103" groupAlignment="0" attributes="0">
-                                  <Component id="usernameLabel" min="-2" max="-2" attributes="0"/>
+                                  <Component id="emailLabelLogin" min="-2" max="-2" attributes="0"/>
                                   <Component id="passwordLabel" min="-2" max="-2" attributes="0"/>
                               </Group>
                               <EmptySpace type="separate" max="-2" attributes="0"/>
                               <Group type="103" groupAlignment="0" attributes="0">
                                   <Component id="logInButton" min="-2" max="-2" attributes="0"/>
                                   <Group type="103" groupAlignment="0" max="-2" attributes="0">
-                                      <Component id="usernameTextField" pref="266" max="32767" attributes="0"/>
+                                      <Component id="emailTextFieldLogin" pref="266" max="32767" attributes="0"/>
                                       <Component id="passwordTextField" alignment="0" max="32767" attributes="0"/>
                                   </Group>
+                                  <Component id="loginWarningLabel" alignment="0" min="-2" max="-2" attributes="0"/>
                               </Group>
                           </Group>
                           <Group type="102" alignment="0" attributes="0">
@@ -630,7 +666,7 @@
                               <Component id="loginToBookCat" min="-2" max="-2" attributes="0"/>
                           </Group>
                       </Group>
-                      <EmptySpace pref="556" max="32767" attributes="0"/>
+                      <EmptySpace pref="557" max="32767" attributes="0"/>
                   </Group>
               </Group>
             </DimensionLayout>
@@ -639,10 +675,12 @@
                   <Group type="102" alignment="1" attributes="0">
                       <EmptySpace min="-2" pref="63" max="-2" attributes="0"/>
                       <Component id="loginToBookCat" min="-2" max="-2" attributes="0"/>
-                      <EmptySpace min="-2" pref="93" max="-2" attributes="0"/>
+                      <EmptySpace min="-2" pref="71" max="-2" attributes="0"/>
+                      <Component id="loginWarningLabel" min="-2" max="-2" attributes="0"/>
+                      <EmptySpace max="-2" attributes="0"/>
                       <Group type="103" groupAlignment="3" attributes="0">
-                          <Component id="usernameTextField" alignment="3" min="-2" max="-2" attributes="0"/>
-                          <Component id="usernameLabel" alignment="3" min="-2" max="-2" attributes="0"/>
+                          <Component id="emailTextFieldLogin" alignment="3" min="-2" max="-2" attributes="0"/>
+                          <Component id="emailLabelLogin" alignment="3" min="-2" max="-2" attributes="0"/>
                       </Group>
                       <EmptySpace type="unrelated" max="-2" attributes="0"/>
                       <Group type="103" groupAlignment="3" attributes="0">
@@ -657,11 +695,11 @@
             </DimensionLayout>
           </Layout>
           <SubComponents>
-            <Component class="javax.swing.JTextField" name="usernameTextField">
+            <Component class="javax.swing.JTextField" name="emailTextFieldLogin">
             </Component>
-            <Component class="javax.swing.JLabel" name="usernameLabel">
+            <Component class="javax.swing.JLabel" name="emailLabelLogin">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Username"/>
+                <Property name="text" type="java.lang.String" value="Email"/>
               </Properties>
             </Component>
             <Component class="javax.swing.JTextField" name="passwordTextField">
@@ -686,6 +724,14 @@
               <Events>
                 <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="loginToBookCatActionPerformed"/>
               </Events>
+            </Component>
+            <Component class="javax.swing.JLabel" name="loginWarningLabel">
+              <Properties>
+                <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                  <Color blue="0" green="0" red="ff" type="rgb"/>
+                </Property>
+                <Property name="text" type="java.lang.String" value="Warning Label (When email or username is invalid)"/>
+              </Properties>
             </Component>
           </SubComponents>
         </Container>

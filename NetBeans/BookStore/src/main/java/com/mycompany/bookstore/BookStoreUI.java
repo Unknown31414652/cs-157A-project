@@ -11,6 +11,23 @@ import java.util.concurrent.ExecutionException;
 import javax.swing.JOptionPane;
 import javax.swing.SwingWorker;
 
+import java.awt.Color;
+import javax.swing.BorderFactory;
+import javax.swing.border.Border;
+
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import javax.swing.Timer;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import java.util.ArrayList;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
+
+import com.mycompany.bookstore.backend.service.*;
+import com.mycompany.bookstore.backend.model.*;
+
+
 /**
  *
  * @author Wayfleh
@@ -18,16 +35,43 @@ import javax.swing.SwingWorker;
 
 
 
+
 public class BookStoreUI extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(BookStoreUI.class.getName());
-
+    private final java.awt.CardLayout card;
+    private Customer currentUser = null;
+    // Text field borders
+    private final Border defaultBorder;
+    private final Border invalidBorder = BorderFactory.createLineBorder(Color.RED, 2);
+    
+    private boolean signUpPasswordsMatch = false;
+    
+    // Keep track of all timers across every card
+    private final List<Timer> allCardTimers = new ArrayList<>();
+    
     /**
      * Creates new form BookStoreUI
      */
     public BookStoreUI() {
         initComponents();
+        
+        this.card = (java.awt.CardLayout) mainPanel.getLayout();
+        
+        // Login initializations
+        this.defaultBorder = emailTextFieldLogin.getBorder();
+        loginWarningLabel.setVisible(false);
+        
+        // Sign Up initializations
+        statusWarningLabel.setVisible(false);
+        passwordsWarningLabel.setVisible(false);
+        
+        // Register Admin initializations
+        bookCatToRegisterAdmin.setVisible(false);
+        
+        
         loadCatalog();
+        setupAllCards();
     }
 
     private void loadCatalog() {
@@ -56,6 +100,107 @@ public class BookStoreUI extends javax.swing.JFrame {
         };
         worker.execute();
     }
+    
+    private void setupAllCards() {
+
+       bindDebouncedCard(signUp, passwordTextField2, 500, false, () -> {
+           if (passwordTextField2.getText().equals(passwordTextField1.getText())){ // Check if passwords match
+               signUpPasswordsMatch = true;
+               passwordTextField2.setBorder(defaultBorder);
+               passwordTextField1.setBorder(defaultBorder);
+               passwordsWarningLabel.setVisible(false);
+           }
+           else{
+               signUpPasswordsMatch = false;
+               passwordTextField1.setBorder(invalidBorder);
+               passwordTextField2.setBorder(invalidBorder);
+               passwordsWarningLabel.setVisible(true);
+               passwordsWarningLabel.setText("Passwords must match");
+           }
+       });
+       
+       bindDebouncedCard(signUp, passwordTextField1, 500, false, () ->{ // Check if initial password is valid
+           try {
+               AuthService.checkPassword(passwordTextField1.getText());
+               passwordsWarningLabel.setVisible(false);
+               passwordTextField1.setBorder(defaultBorder);
+           }
+           catch(BookstoreException e){
+               passwordTextField1.setBorder(invalidBorder);
+               passwordsWarningLabel.setVisible(true);
+               passwordsWarningLabel.setText(e.getMessage());
+           }
+       });
+       
+       bindDebouncedCard(login, emailTextFieldLogin, 10, false, () ->{
+           loginDebounce(emailTextFieldLogin);
+       });
+       
+       bindDebouncedCard(login, passwordTextField, 10, false, () ->{
+           loginDebounce(passwordTextField);
+       });
+        
+    }
+    
+    private void loginDebounce(JTextField field){
+        field.setBorder(defaultBorder);
+        loginWarningLabel.setVisible(false);
+    }
+    
+
+    /**
+     * Links a CardLayout JPanel, JTextField, and debounce Timer together.
+     */
+    private void bindDebouncedCard(JPanel card, JTextField field, int delayMs, boolean runOnEnter, Runnable onAction) {
+        Timer timer = new Timer(delayMs, e -> onAction.run());
+        timer.setRepeats(false);
+        allCardTimers.add(timer);
+
+        // 1. Restart timer when typing
+        field.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) { timer.restart(); }
+            @Override
+            public void removeUpdate(DocumentEvent e) { timer.restart(); }
+            @Override
+            public void changedUpdate(DocumentEvent e) { timer.restart(); }
+        });
+
+        // 2. Manage lifecycle when CardLayout switches cards
+        card.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentShown(ComponentEvent e) {
+                if (runOnEnter) {
+                    onAction.run();
+                }
+                field.requestFocusInWindow();
+            }
+
+            @Override
+            public void componentHidden(ComponentEvent e) {
+                if (timer.isRunning()) {
+                    timer.stop();
+                }
+            }
+        });
+    }
+
+    // the one below this but the other way around; also excluding the admin button
+    private void userLoggedIn(){
+        card.show(mainPanel, "bookCatalog");
+        bookCatToLogIn.setVisible(false);
+        bookCatToSignUpOrSignOut.setText("Sign Out");
+        bookCatToAccountOrders.setVisible(true);
+    }
+    
+    // hide login, account orders, and register admin buttons; reset sign up button
+    private void userLoggedOut(){
+        card.show(mainPanel, "bookCatalog");
+        bookCatToLogIn.setVisible(true);
+        bookCatToSignUpOrSignOut.setText("Sign Up");
+        bookCatToAccountOrders.setVisible(false);
+        bookCatToRegisterAdmin.setVisible(false);
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -74,9 +219,10 @@ public class BookStoreUI extends javax.swing.JFrame {
         jScrollPane2 = new javax.swing.JScrollPane();
         jTable2 = new javax.swing.JTable();
         bookCatToLogIn = new javax.swing.JButton();
-        bookCatToSignUp = new javax.swing.JButton();
+        bookCatToSignUpOrSignOut = new javax.swing.JButton();
         bookCatToAccountOrders = new javax.swing.JButton();
         bookCatToAccountReviews = new javax.swing.JButton();
+        bookCatToRegisterAdmin = new javax.swing.JButton();
         shoppingCart = new javax.swing.JPanel();
         shopCartToBookCatButton = new javax.swing.JButton();
         jScrollPane3 = new javax.swing.JScrollPane();
@@ -108,15 +254,19 @@ public class BookStoreUI extends javax.swing.JFrame {
         signUpButton = new javax.swing.JButton();
         passwordTextField2 = new javax.swing.JTextField();
         passwordLabel2 = new javax.swing.JLabel();
-        securityPrivilegeREMOVELATER = new javax.swing.JComboBox<>();
         signUpToBookCat1 = new javax.swing.JButton();
+        emailTextField = new javax.swing.JTextField();
+        emailLabel = new javax.swing.JLabel();
+        passwordsWarningLabel = new javax.swing.JLabel();
+        statusWarningLabel = new javax.swing.JLabel();
         login = new javax.swing.JPanel();
-        usernameTextField = new javax.swing.JTextField();
-        usernameLabel = new javax.swing.JLabel();
+        emailTextFieldLogin = new javax.swing.JTextField();
+        emailLabelLogin = new javax.swing.JLabel();
         passwordTextField = new javax.swing.JTextField();
         passwordLabel = new javax.swing.JLabel();
         logInButton = new javax.swing.JButton();
         loginToBookCat = new javax.swing.JButton();
+        loginWarningLabel = new javax.swing.JLabel();
         accountOrders = new javax.swing.JPanel();
         jScrollPane4 = new javax.swing.JScrollPane();
         jTable4 = new javax.swing.JTable();
@@ -174,31 +324,36 @@ public class BookStoreUI extends javax.swing.JFrame {
         bookCatToLogIn.setText("Log In");
         bookCatToLogIn.addActionListener(this::bookCatToLogInActionPerformed);
 
-        bookCatToSignUp.setText("Sign Up");
-        bookCatToSignUp.addActionListener(this::bookCatToSignUpActionPerformed);
+        bookCatToSignUpOrSignOut.setText("Sign Up");
+        bookCatToSignUpOrSignOut.addActionListener(this::bookCatToSignUpOrSignOutActionPerformed);
 
         bookCatToAccountOrders.setText("Orders");
         bookCatToAccountOrders.addActionListener(this::bookCatToAccountOrdersActionPerformed);
 
         bookCatToAccountReviews.setText("Reviews");
 
+        bookCatToRegisterAdmin.setText("Register Admin");
+        bookCatToRegisterAdmin.addActionListener(this::bookCatToRegisterAdminActionPerformed);
+
         javax.swing.GroupLayout bookCatalogLayout = new javax.swing.GroupLayout(bookCatalog);
         bookCatalog.setLayout(bookCatalogLayout);
         bookCatalogLayout.setHorizontalGroup(
             bookCatalogLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, bookCatalogLayout.createSequentialGroup()
-                .addContainerGap(199, Short.MAX_VALUE)
-                .addGroup(bookCatalogLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                    .addGroup(bookCatalogLayout.createSequentialGroup()
+                .addContainerGap(113, Short.MAX_VALUE)
+                .addGroup(bookCatalogLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, bookCatalogLayout.createSequentialGroup()
                         .addComponent(bookCatToAccountOrders)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(bookCatToAccountReviews)
-                        .addGap(589, 589, 589)
+                        .addGap(577, 577, 577)
+                        .addComponent(bookCatToRegisterAdmin)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(bookCatToLogIn)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(bookCatToSignUp))
-                    .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 889, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 51, Short.MAX_VALUE)
+                        .addComponent(bookCatToSignUpOrSignOut))
+                    .addComponent(jScrollPane2, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 917, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 32, Short.MAX_VALUE)
                 .addComponent(bookCatToShopCartButton)
                 .addGap(35, 35, 35))
         );
@@ -209,9 +364,10 @@ public class BookStoreUI extends javax.swing.JFrame {
                 .addGroup(bookCatalogLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(bookCatToShopCartButton)
                     .addComponent(bookCatToLogIn)
-                    .addComponent(bookCatToSignUp)
+                    .addComponent(bookCatToSignUpOrSignOut)
                     .addComponent(bookCatToAccountOrders)
-                    .addComponent(bookCatToAccountReviews))
+                    .addComponent(bookCatToAccountReviews)
+                    .addComponent(bookCatToRegisterAdmin))
                 .addGap(65, 65, 65)
                 .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(162, Short.MAX_VALUE))
@@ -414,17 +570,25 @@ public class BookStoreUI extends javax.swing.JFrame {
 
         passwordLabel1.setText("Password");
 
-        signUpButton.setText("Sign In");
+        signUpButton.setText("Sign Up");
         signUpButton.addActionListener(this::signUpButtonActionPerformed);
 
         passwordTextField2.addActionListener(this::passwordTextField2ActionPerformed);
 
         passwordLabel2.setText("Confirm Password");
 
-        securityPrivilegeREMOVELATER.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "User", "Admin" }));
-
         signUpToBookCat1.setText("Back to Catalog");
         signUpToBookCat1.addActionListener(this::signUpToBookCat1ActionPerformed);
+
+        emailTextField.addActionListener(this::emailTextFieldActionPerformed);
+
+        emailLabel.setText("Email");
+
+        passwordsWarningLabel.setForeground(new java.awt.Color(255, 0, 0));
+        passwordsWarningLabel.setText("Warning Label (Appears when passwords don't match or are invalid)");
+
+        statusWarningLabel.setForeground(new java.awt.Color(255, 0, 0));
+        statusWarningLabel.setText("Warning Label (Appears when username, email, or password is invalid/taken)");
 
         javax.swing.GroupLayout signUpLayout = new javax.swing.GroupLayout(signUp);
         signUp.setLayout(signUpLayout);
@@ -437,32 +601,42 @@ public class BookStoreUI extends javax.swing.JFrame {
                         .addGroup(signUpLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(passwordLabel2)
                             .addComponent(usernameLabel1)
-                            .addComponent(passwordLabel1))
+                            .addComponent(passwordLabel1)
+                            .addComponent(emailLabel))
                         .addGap(18, 18, 18)
                         .addGroup(signUpLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(securityPrivilegeREMOVELATER, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(passwordTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 266, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGroup(signUpLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                                 .addComponent(usernameTextField1)
-                                .addComponent(passwordTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 266, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(signUpLayout.createSequentialGroup()
-                                .addGap(36, 36, 36)
-                                .addComponent(signUpButton))))
+                                .addComponent(passwordTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 266, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(emailTextField))
+                            .addComponent(passwordsWarningLabel)
+                            .addComponent(statusWarningLabel)))
                     .addGroup(signUpLayout.createSequentialGroup()
                         .addGap(109, 109, 109)
                         .addComponent(signUpToBookCat1)))
-                .addContainerGap(431, Short.MAX_VALUE))
+                .addContainerGap(292, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, signUpLayout.createSequentialGroup()
+                .addGap(0, 0, Short.MAX_VALUE)
+                .addComponent(signUpButton)
+                .addGap(591, 591, 591))
         );
         signUpLayout.setVerticalGroup(
             signUpLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(signUpLayout.createSequentialGroup()
                 .addGap(89, 89, 89)
                 .addComponent(signUpToBookCat1)
-                .addGap(105, 105, 105)
+                .addGap(57, 57, 57)
+                .addComponent(statusWarningLabel)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(signUpLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(usernameTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(usernameLabel1))
-                .addGap(27, 27, 27)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(signUpLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(emailTextField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(emailLabel))
+                .addGap(25, 25, 25)
                 .addGroup(signUpLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(passwordTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(passwordLabel1))
@@ -470,16 +644,16 @@ public class BookStoreUI extends javax.swing.JFrame {
                 .addGroup(signUpLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(passwordLabel2)
                     .addComponent(passwordTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addComponent(securityPrivilegeREMOVELATER, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(25, 25, 25)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(passwordsWarningLabel)
+                .addGap(79, 79, 79)
                 .addComponent(signUpButton)
-                .addContainerGap(312, Short.MAX_VALUE))
+                .addContainerGap(276, Short.MAX_VALUE))
         );
 
         mainPanel.add(signUp, "signUp");
 
-        usernameLabel.setText("Username");
+        emailLabelLogin.setText("Email");
 
         passwordLabel.setText("Password");
 
@@ -488,6 +662,9 @@ public class BookStoreUI extends javax.swing.JFrame {
 
         loginToBookCat.setText("Back to Catalog");
         loginToBookCat.addActionListener(this::loginToBookCatActionPerformed);
+
+        loginWarningLabel.setForeground(new java.awt.Color(255, 0, 0));
+        loginWarningLabel.setText("Warning Label (When email or username is invalid)");
 
         javax.swing.GroupLayout loginLayout = new javax.swing.GroupLayout(login);
         login.setLayout(loginLayout);
@@ -498,28 +675,31 @@ public class BookStoreUI extends javax.swing.JFrame {
                     .addGroup(loginLayout.createSequentialGroup()
                         .addGap(387, 387, 387)
                         .addGroup(loginLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(usernameLabel)
+                            .addComponent(emailLabelLogin)
                             .addComponent(passwordLabel))
                         .addGap(18, 18, 18)
                         .addGroup(loginLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(logInButton)
                             .addGroup(loginLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                .addComponent(usernameTextField, javax.swing.GroupLayout.DEFAULT_SIZE, 266, Short.MAX_VALUE)
-                                .addComponent(passwordTextField))))
+                                .addComponent(emailTextFieldLogin, javax.swing.GroupLayout.DEFAULT_SIZE, 266, Short.MAX_VALUE)
+                                .addComponent(passwordTextField))
+                            .addComponent(loginWarningLabel)))
                     .addGroup(loginLayout.createSequentialGroup()
                         .addGap(117, 117, 117)
                         .addComponent(loginToBookCat)))
-                .addContainerGap(556, Short.MAX_VALUE))
+                .addContainerGap(557, Short.MAX_VALUE))
         );
         loginLayout.setVerticalGroup(
             loginLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, loginLayout.createSequentialGroup()
                 .addGap(63, 63, 63)
                 .addComponent(loginToBookCat)
-                .addGap(93, 93, 93)
+                .addGap(71, 71, 71)
+                .addComponent(loginWarningLabel)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(loginLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(usernameTextField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(usernameLabel))
+                    .addComponent(emailTextFieldLogin, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(emailLabelLogin))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(loginLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(passwordTextField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -597,22 +777,45 @@ public class BookStoreUI extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void shopCartToBookCatButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_shopCartToBookCatButtonActionPerformed
-        java.awt.CardLayout card = (java.awt.CardLayout) mainPanel.getLayout();
         card.show(mainPanel, "bookCatalog");
     }//GEN-LAST:event_shopCartToBookCatButtonActionPerformed
 
     private void bookCatToShopCartButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bookCatToShopCartButtonActionPerformed
-        java.awt.CardLayout card = (java.awt.CardLayout) mainPanel.getLayout();
         card.show(mainPanel, "shoppingCart");                                        
 
     }//GEN-LAST:event_bookCatToShopCartButtonActionPerformed
 
     private void logInButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_logInButtonActionPerformed
-        // TODO add your handling code here:
+        try{
+            BookstoreBackend backend = BookstoreBackend.open("bookstore.db");
+            String email = emailTextFieldLogin.getText();
+            String password = passwordTextField.getText();
+            
+            currentUser = backend.auth.login(email, password);
+            
+            userLoggedIn();
+            if (currentUser.isAdmin()){
+                bookCatToRegisterAdmin.setVisible(true);
+                signUpButton.setText("Register Admin");
+            }
+        }
+        
+        catch(BookstoreException ex){
+            emailTextFieldLogin.setBorder(invalidBorder);
+            passwordTextField.setBorder(invalidBorder);
+            loginWarningLabel.setVisible(true);
+            loginWarningLabel.setText(ex.getMessage());
+        }
+        
+        catch(Exception ex){
+                logger.log(java.util.logging.Level.SEVERE, "Could not log in", ex.getCause());
+                    JOptionPane.showMessageDialog(BookStoreUI.this,
+                            "Could not log in. " + ex.getCause().getMessage(),
+                            "Log In error", JOptionPane.ERROR_MESSAGE);
+            }
     }//GEN-LAST:event_logInButtonActionPerformed
 
     private void submitOrderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_submitOrderActionPerformed
-        java.awt.CardLayout card = (java.awt.CardLayout) mainPanel.getLayout();
         card.show(mainPanel, "order");   
     }//GEN-LAST:event_submitOrderActionPerformed
 
@@ -625,12 +828,38 @@ public class BookStoreUI extends javax.swing.JFrame {
     }//GEN-LAST:event_addressTextFieldActionPerformed
 
     private void bookCatToLogInActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bookCatToLogInActionPerformed
-        java.awt.CardLayout card = (java.awt.CardLayout) mainPanel.getLayout();
         card.show(mainPanel, "login");   
     }//GEN-LAST:event_bookCatToLogInActionPerformed
 
     private void signUpButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_signUpButtonActionPerformed
-        // TODO add your handling code here:
+        if (signUpPasswordsMatch){
+            try{
+                BookstoreBackend backend = BookstoreBackend.open("bookstore.db");
+                String name = usernameTextField1.getText();
+                String email = emailTextField.getText();
+                String password = passwordTextField1.getText();
+                
+                if(currentUser != null && currentUser.isAdmin())
+                    backend.auth.registerAdmin(currentUser, name, email, password, name);
+                else
+                    currentUser = backend.auth.register(name, email, password, ""); //create a new customer, don't set address until they make an order
+                
+                signUpButton.setText("Sign Up"); //reset from admin version
+                userLoggedIn();
+            }
+            
+            catch(BookstoreException ex){
+                statusWarningLabel.setVisible(true);
+                statusWarningLabel.setText(ex.getMessage());
+            }
+            
+            catch(Exception ex){
+                logger.log(java.util.logging.Level.SEVERE, "Could not register new user", ex.getCause());
+                    JOptionPane.showMessageDialog(BookStoreUI.this,
+                            "Could not register a new user. " + ex.getCause().getMessage(),
+                            "Sign Up error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
     }//GEN-LAST:event_signUpButtonActionPerformed
 
     private void passwordTextField2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_passwordTextField2ActionPerformed
@@ -642,34 +871,41 @@ public class BookStoreUI extends javax.swing.JFrame {
     }//GEN-LAST:event_usernameTextField1ActionPerformed
 
     private void accOrdersToBookCatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_accOrdersToBookCatActionPerformed
-        java.awt.CardLayout card = (java.awt.CardLayout) mainPanel.getLayout();
         card.show(mainPanel, "bookCatalog");   
     }//GEN-LAST:event_accOrdersToBookCatActionPerformed
 
     private void loginToBookCatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_loginToBookCatActionPerformed
-        java.awt.CardLayout card = (java.awt.CardLayout) mainPanel.getLayout();
         card.show(mainPanel, "bookCatalog");   
     }//GEN-LAST:event_loginToBookCatActionPerformed
 
     private void signUpToBookCat1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_signUpToBookCat1ActionPerformed
-        java.awt.CardLayout card = (java.awt.CardLayout) mainPanel.getLayout();
         card.show(mainPanel, "bookCatalog");   
     }//GEN-LAST:event_signUpToBookCat1ActionPerformed
 
     private void orderToBookCatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_orderToBookCatActionPerformed
-        java.awt.CardLayout card = (java.awt.CardLayout) mainPanel.getLayout();
         card.show(mainPanel, "bookCatalog");   
     }//GEN-LAST:event_orderToBookCatActionPerformed
 
     private void bookCatToAccountOrdersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bookCatToAccountOrdersActionPerformed
-        java.awt.CardLayout card = (java.awt.CardLayout) mainPanel.getLayout();
         card.show(mainPanel, "accountOrders");   
     }//GEN-LAST:event_bookCatToAccountOrdersActionPerformed
 
-    private void bookCatToSignUpActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bookCatToSignUpActionPerformed
-        java.awt.CardLayout card = (java.awt.CardLayout) mainPanel.getLayout();
-        card.show(mainPanel, "signUp");   
-    }//GEN-LAST:event_bookCatToSignUpActionPerformed
+    private void bookCatToSignUpOrSignOutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bookCatToSignUpOrSignOutActionPerformed
+        if(currentUser != null){ // sign out if user is already signed in
+            currentUser = null;
+            userLoggedOut();
+        }
+        else
+            card.show(mainPanel, "signUp");   
+    }//GEN-LAST:event_bookCatToSignUpOrSignOutActionPerformed
+
+    private void emailTextFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_emailTextFieldActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_emailTextFieldActionPerformed
+
+    private void bookCatToRegisterAdminActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bookCatToRegisterAdminActionPerformed
+        card.show(mainPanel, "signUp");
+    }//GEN-LAST:event_bookCatToRegisterAdminActionPerformed
                                                         
 
     /**
@@ -705,11 +941,16 @@ public class BookStoreUI extends javax.swing.JFrame {
     private javax.swing.JButton bookCatToAccountOrders;
     private javax.swing.JButton bookCatToAccountReviews;
     private javax.swing.JButton bookCatToLogIn;
+    private javax.swing.JButton bookCatToRegisterAdmin;
     private javax.swing.JButton bookCatToShopCartButton;
-    private javax.swing.JButton bookCatToSignUp;
+    private javax.swing.JButton bookCatToSignUpOrSignOut;
     private javax.swing.JPanel bookCatalog;
     private javax.swing.JLabel cityLabel;
     private javax.swing.JTextField cityTextField;
+    private javax.swing.JLabel emailLabel;
+    private javax.swing.JLabel emailLabelLogin;
+    private javax.swing.JTextField emailTextField;
+    private javax.swing.JTextField emailTextFieldLogin;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
@@ -726,6 +967,7 @@ public class BookStoreUI extends javax.swing.JFrame {
     private javax.swing.JButton logInButton;
     private javax.swing.JPanel login;
     private javax.swing.JButton loginToBookCat;
+    private javax.swing.JLabel loginWarningLabel;
     private javax.swing.JPanel mainPanel;
     private javax.swing.JPanel order;
     private javax.swing.JButton orderToBookCat;
@@ -735,10 +977,10 @@ public class BookStoreUI extends javax.swing.JFrame {
     private javax.swing.JTextField passwordTextField;
     private javax.swing.JTextField passwordTextField1;
     private javax.swing.JTextField passwordTextField2;
+    private javax.swing.JLabel passwordsWarningLabel;
     private javax.swing.JButton purchaseBooksButton;
     private javax.swing.JButton removeBooksButton;
     private javax.swing.JCheckBox saveAddressCheck;
-    private javax.swing.JComboBox<String> securityPrivilegeREMOVELATER;
     private javax.swing.JButton shopCartToBookCatButton;
     private javax.swing.JPanel shoppingCart;
     private javax.swing.JPanel signUp;
@@ -746,10 +988,9 @@ public class BookStoreUI extends javax.swing.JFrame {
     private javax.swing.JButton signUpToBookCat1;
     private javax.swing.JLabel stateLabel;
     private javax.swing.JTextField stateTextField;
+    private javax.swing.JLabel statusWarningLabel;
     private javax.swing.JButton submitOrder;
-    private javax.swing.JLabel usernameLabel;
     private javax.swing.JLabel usernameLabel1;
-    private javax.swing.JTextField usernameTextField;
     private javax.swing.JTextField usernameTextField1;
     private javax.swing.JLabel zipcodeLabel;
     private javax.swing.JTextField zipcodeTextField;
