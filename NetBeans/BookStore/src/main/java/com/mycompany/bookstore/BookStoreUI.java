@@ -6,10 +6,23 @@ package com.mycompany.bookstore;
 
 import com.mycompany.bookstore.backend.BookstoreBackend;
 import com.mycompany.bookstore.backend.model.Book;
+import com.mycompany.bookstore.backend.model.Cart;
+import com.mycompany.bookstore.backend.model.Customer;
+import com.mycompany.bookstore.backend.model.Money;
+import com.mycompany.bookstore.backend.model.Order;
+import com.mycompany.bookstore.backend.model.Review;
+import com.mycompany.bookstore.backend.service.BookstoreException;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.GridLayout;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
-import javax.swing.JOptionPane;
-import javax.swing.SwingWorker;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 
 import java.awt.Color;
 import javax.swing.BorderFactory;
@@ -50,6 +63,27 @@ public class BookStoreUI extends javax.swing.JFrame {
     // Keep track of all timers across every card
     private final List<Timer> allCardTimers = new ArrayList<>();
     
+    private BookstoreBackend backend;
+    private Customer customer;
+    private final Cart cart = new Cart();
+    private final CatalogTableModel catalog = new CatalogTableModel();
+    private final JTextField searchField = new JTextField(18);
+    private final JComboBox<String> genreFilter = new JComboBox<>();
+    private final JLabel catalogStatus = new JLabel("Opening database…");
+    private final JLabel sessionStatus = new JLabel("Browsing as guest");
+    private final JLabel cartTotal = new JLabel();
+    private final JLabel checkoutTotal = new JLabel();
+    private final JPasswordField loginPassword = new JPasswordField(20);
+    private final JPasswordField signupPassword = new JPasswordField(20);
+    private final JPasswordField confirmPassword = new JPasswordField(20);
+    private final JTextField signupName = new JTextField(20);
+    private final JTextField signupAddress = new JTextField(20);
+    private List<Integer> cartRows = List.of();
+    private List<Order> orderRows = List.of();
+    private JButton logout;
+    private JButton cancelOrder;
+    private JButton changeOrderStatus;
+
     /**
      * Creates new form BookStoreUI
      */
@@ -72,29 +106,31 @@ public class BookStoreUI extends javax.swing.JFrame {
         
         loadCatalog();
         setupAllCards();
+        connectScreens();
+        openDatabase();
     }
 
-    private void loadCatalog() {
-        CatalogTableModel tableModel = new CatalogTableModel();
-        jTable2.setModel(tableModel);
-        SwingWorker<List<Book>, Void> worker = new SwingWorker<>() {
+    private void openDatabase() {
+        SwingWorker<BookstoreBackend, Void> worker = new SwingWorker<>() {
             @Override
-            protected List<Book> doInBackground() throws Exception {
-                BookstoreBackend backend = BookstoreBackend.open("bookstore.db");
-                return backend.catalog.listBooks();
+            protected BookstoreBackend doInBackground() throws Exception {
+                return BookstoreBackend.open(System.getProperty("bookstore.db", "bookstore.db"));
             }
 
             @Override
             protected void done() {
                 try {
-                    tableModel.setBooks(get());
+                    backend = get();
+                    perform(() -> {
+                        backend.catalog.genres().forEach(genreFilter::addItem);
+                        refreshCatalog();
+                    });
                 } catch (InterruptedException ex) {
                     Thread.currentThread().interrupt();
                 } catch (ExecutionException ex) {
-                    logger.log(java.util.logging.Level.SEVERE, "Could not load catalog", ex.getCause());
-                    JOptionPane.showMessageDialog(BookStoreUI.this,
-                            "Could not load the book catalog. " + ex.getCause().getMessage(),
-                            "Catalog error", JOptionPane.ERROR_MESSAGE);
+                    logger.log(java.util.logging.Level.SEVERE, "Could not open bookstore database", ex.getCause());
+                    catalogStatus.setText("Database unavailable");
+                    error("Could not open the bookstore database. " + ex.getCause().getMessage());
                 }
             }
         };
@@ -200,6 +236,440 @@ public class BookStoreUI extends javax.swing.JFrame {
         bookCatToSignUpOrSignOut.setText("Sign Up");
         bookCatToAccountOrders.setVisible(false);
         bookCatToRegisterAdmin.setVisible(false);
+    }
+
+    private void connectScreens() {
+        setTitle("Online Bookstore");
+        genreFilter.addItem("All genres");
+        jTable2.setModel(catalog);
+        jTable2.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        jTable2.setFillsViewportHeight(true);
+        searchField.addActionListener(event -> perform(this::refreshCatalog));
+        genreFilter.addActionListener(event -> {
+            if (backend != null) perform(this::refreshCatalog);
+        });
+        JButton reset = action("Clear", () -> {
+            searchField.setText("");
+            if (genreFilter.getSelectedIndex() == 0) refreshCatalog();
+            else genreFilter.setSelectedIndex(0);
+        });
+        logout = action("Log out", () -> {
+            customer = null;
+            cart.clear();
+            cartRows = List.of();
+            orderRows = List.of();
+            model(jTable4).setRowCount(0);
+            addressTextField.setText("");
+            saveAddressCheck.setSelected(false);
+            updateSession();
+        });
+        bookCatToAccountReviews.setText("My reviews");
+        bookCatToAccountReviews.addActionListener(event -> perform(() -> showReviews(null)));
+        screen(bookCatalog, stack(
+                bar(sessionStatus, bookCatToLogIn, bookCatToSignUp, logout,
+                        bookCatToAccountOrders, bookCatToAccountReviews, bookCatToShopCartButton),
+                bar(new JLabel("Search"), searchField, genreFilter, action("Search", this::refreshCatalog), reset)),
+                jScrollPane2, bar(catalogStatus, action("Add to cart", this::addBookToCart),
+                        action("Book reviews", () -> showReviews(selectedBook()))));
+
+        table(jTable3, "Title", "Quantity", "Unit price", "Subtotal");
+        table(jTable5, "Title", "Quantity", "Unit price", "Subtotal");
+        submitOrder.setText("Continue to checkout");
+        screen(shoppingCart, bar(shopCartToBookCatButton), jScrollPane3,
+                bar(cartTotal, action("Change quantity", this::changeQuantity),
+                        action("Remove selected", this::removeCartItem), submitOrder));
+        addressTextField.setColumns(27);
+        addressLabel.setText("Shipping address");
+        addressLabel.setLabelFor(addressTextField);
+        purchaseBooksButton.setText("Place order");
+        purchaseBooksButton.addActionListener(event -> perform(this::placeOrder));
+        removeBooksButton.addActionListener(event -> perform(() -> {
+            cart.clear();
+            refreshCart();
+            showCard("shoppingCart");
+        }));
+        screen(order, stack(bar(orderToBookCat), bar(addressLabel, addressTextField, saveAddressCheck)),
+                jScrollPane5, bar(checkoutTotal, removeBooksButton, purchaseBooksButton));
+
+        usernameTextField.setColumns(20);
+        usernameTextField1.setColumns(20);
+        loginPassword.addActionListener(this::logInButtonActionPerformed);
+        confirmPassword.addActionListener(this::signUpButtonActionPerformed);
+        signUpButton.setText("Create account");
+        screen(login, bar(loginToBookCat), bar(form(logInButton,
+                "Email", usernameTextField, "Password", loginPassword)), null);
+        screen(signUp, bar(signUpToBookCat1), bar(form(signUpButton,
+                "Name", signupName, "Email", usernameTextField1, "Shipping address", signupAddress,
+                "Password", signupPassword, "Confirm password", confirmPassword)), null);
+
+        table(jTable4, "Order #", "Customer", "Date", "Status", "Total");
+        cancelOrder = action("Cancel order", this::cancelSelectedOrder);
+        changeOrderStatus = action("Update status", this::updateSelectedOrder);
+        screen(accountOrders, bar(accOrdersToBookCat), jScrollPane4,
+                bar(action("View order details", this::showOrderDetails), cancelOrder, changeOrderStatus));
+        updateSession();
+
+        getContentPane().setLayout(new BorderLayout());
+        getContentPane().add(mainPanel, BorderLayout.CENTER);
+        mainPanel.setPreferredSize(new Dimension(940, 580));
+        pack();
+        Dimension display = java.awt.Toolkit.getDefaultToolkit().getScreenSize();
+        setSize(Math.min(getWidth(), display.width), Math.min(getHeight(), display.height - 55));
+        setLocationRelativeTo(null);
+    }
+
+    private void refreshCatalog() {
+        String genre = genreFilter.getSelectedIndex() <= 0 ? "" : (String) genreFilter.getSelectedItem();
+        catalog.setBooks(backend.catalog.search(searchField.getText(), genre));
+        catalogStatus.setText(catalog.getRowCount() == 0 ? "No matching books"
+                : catalog.getRowCount() + (catalog.getRowCount() == 1 ? " book" : " books"));
+    }
+
+    private void updateSession() {
+        boolean signedIn = customer != null;
+        boolean admin = signedIn && customer.isAdmin();
+        sessionStatus.setText(signedIn ? customer.name() + (admin ? " (Admin)" : "") : "Browsing as guest");
+        logout.setVisible(signedIn);
+        bookCatToLogIn.setVisible(!signedIn);
+        bookCatToSignUp.setVisible(!signedIn);
+        changeOrderStatus.setVisible(admin);
+        cancelOrder.setVisible(signedIn && !admin);
+    }
+
+    private boolean requireLogin() {
+        if (customer != null) return true;
+        info("Log in to continue.");
+        showCard("login");
+        return false;
+    }
+
+    private Book selectedBook() {
+        return catalog.bookAt(selectedRow(jTable2, "Select a book from the catalog."));
+    }
+
+    private void addBookToCart() {
+        Book book = backend.catalog.getBook(selectedBook().bookId());
+        if (cart.quantityOf(book.bookId()) >= book.stockQuantity()) {
+            throw new BookstoreException("There are no more available copies of " + book.title() + ".");
+        }
+        cart.add(book.bookId(), 1);
+        catalogStatus.setText("Added " + book.title() + " to your cart");
+    }
+
+    private void refreshCart() {
+        var available = backend.catalog.listBooks().stream()
+                .collect(java.util.stream.Collectors.toMap(Book::bookId, book -> book));
+        List<Integer> ids = new ArrayList<>();
+        var cartModel = model(jTable3);
+        var checkoutModel = model(jTable5);
+        cartModel.setRowCount(0);
+        checkoutModel.setRowCount(0);
+        long cents = 0;
+        boolean canCheckout = !cart.isEmpty();
+        for (var item : cart.items().entrySet()) {
+            int id = item.getKey();
+            int quantity = item.getValue();
+            ids.add(id);
+            Book book = available.get(id);
+            long subtotal = book == null ? 0 : (long) quantity * book.priceCents();
+            if (book == null || quantity > book.stockQuantity()) canCheckout = false;
+            Object[] row = book == null
+                    ? new Object[]{"Unavailable book #" + id, quantity, "—", "—"}
+                    : new Object[]{book.title(), quantity, book.priceText(), Money.format(subtotal)};
+            cartModel.addRow(row);
+            checkoutModel.addRow(row);
+            cents += subtotal;
+        }
+        cartRows = List.copyOf(ids);
+        cartTotal.setText("Total: " + Money.format(cents));
+        if (!canCheckout && !cart.isEmpty()) cartTotal.setText("Check quantity or remove unavailable books");
+        checkoutTotal.setText("Total: " + Money.format(cents));
+        submitOrder.setEnabled(canCheckout);
+        purchaseBooksButton.setEnabled(canCheckout);
+    }
+
+    private void changeQuantity() {
+        int bookId = cartRows.get(selectedRow(jTable3, "Select a cart item."));
+        Book book = backend.catalog.getBook(bookId);
+        if (book.stockQuantity() == 0) {
+            throw new BookstoreException("This book is out of stock. Remove it from the cart.");
+        }
+        var quantity = new JSpinner(new SpinnerNumberModel(
+                Math.min(cart.quantityOf(bookId), book.stockQuantity()), 1, book.stockQuantity(), 1));
+        if (confirm(bar(new JLabel("Quantity"), quantity), "Change quantity")) {
+            cart.setQuantity(bookId, spinnerValue(quantity));
+            refreshCart();
+        }
+    }
+
+    private void removeCartItem() {
+        cart.remove(cartRows.get(selectedRow(jTable3, "Select a cart item.")));
+        refreshCart();
+    }
+
+    private void placeOrder() {
+        if (!requireLogin()) return;
+        String address = addressTextField.getText().strip();
+        if (address.isEmpty()) throw new BookstoreException("Enter a shipping address.");
+        Order placed = backend.orders.placeOrder(customer, cart, address);
+        showCard("bookCatalog");
+        info("Order #" + placed.orderId() + " placed. Total: " + placed.totalText());
+        if (saveAddressCheck.isSelected() && !address.equals(customer.shippingAddress())) {
+            try {
+                customer = backend.auth.updateProfile(customer, customer.name(), address);
+            } catch (BookstoreException ex) {
+                error("The order was placed, but the address could not be saved to your profile. " + ex.getMessage());
+            }
+        }
+        refreshCatalog();
+    }
+
+    private void refreshOrders() {
+        orderRows = customer.isAdmin() ? backend.orders.allOrders(customer) : backend.orders.myOrders(customer);
+        var rows = model(jTable4);
+        rows.setRowCount(0);
+        for (Order entry : orderRows) {
+            rows.addRow(new Object[]{entry.orderId(), entry.customerName(), entry.orderDate(),
+                    entry.status(), entry.totalText()});
+        }
+    }
+
+    private Order selectedOrder() {
+        return orderRows.get(selectedRow(jTable4, "Select an order."));
+    }
+
+    private void showOrderDetails() {
+        Order entry = backend.orders.getOrder(customer, selectedOrder().orderId());
+        var details = new JTextArea(10, 42);
+        details.setEditable(false);
+        details.setLineWrap(true);
+        details.setWrapStyleWord(true);
+        details.append("Shipping address: " + entry.shippingAddress() + "\n\n");
+        for (var item : entry.items()) {
+            details.append(item.quantity() + " × " + item.title() + " — "
+                    + Money.format(item.lineTotalCents()) + "\n");
+        }
+        details.append("\nTotal: " + entry.totalText());
+        details.setCaretPosition(0);
+        JOptionPane.showMessageDialog(this, new JScrollPane(details),
+                "Order #" + entry.orderId() + " — " + entry.status(), JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void cancelSelectedOrder() {
+        Order entry = selectedOrder();
+        if (!Order.PLACED.equals(entry.status())) {
+            throw new BookstoreException("Only orders that have not shipped can be cancelled.");
+        }
+        if (confirm("Cancel order #" + entry.orderId() + "?", "Cancel order")) {
+            backend.orders.cancelOrder(customer, entry.orderId());
+            refreshOrders();
+            refreshCatalog();
+        }
+    }
+
+    private void updateSelectedOrder() {
+        Order entry = selectedOrder();
+        String[] choices = switch (entry.status()) {
+            case Order.PLACED -> new String[]{Order.SHIPPED, Order.CANCELLED};
+            case Order.SHIPPED -> new String[]{Order.DELIVERED};
+            default -> throw new BookstoreException("This order is already " + entry.status().toLowerCase() + ".");
+        };
+        String status = (String) JOptionPane.showInputDialog(this, "Choose the new status",
+                "Update order #" + entry.orderId(), JOptionPane.QUESTION_MESSAGE, null, choices, choices[0]);
+        if (status != null) {
+            backend.orders.updateStatus(customer, entry.orderId(), status);
+            refreshOrders();
+            refreshCatalog();
+        }
+    }
+
+    private void showReviews(Book book) {
+        if (book == null && !requireLogin()) return;
+        JTable reviews = new JTable();
+        table(reviews, book == null ? "Book" : "Reviewer", "Rating", "Comment", "Date");
+        reviews.getColumnModel().getColumn(2).setPreferredWidth(320);
+        JScrollPane scroll = new JScrollPane(reviews);
+        scroll.setPreferredSize(new Dimension(660, 245));
+        JLabel summary = new JLabel();
+        JButton write = new JButton("Write review");
+        JButton edit = new JButton("Edit review");
+        JButton delete = new JButton("Delete review");
+        List<Review> shown = new ArrayList<>();
+        Runnable reload = () -> {
+            List<Review> fresh = reviewRows(book);
+            reviews.clearSelection();
+            shown.clear();
+            shown.addAll(fresh);
+            populateReviews(book, reviews, summary, shown);
+            write.setVisible(book != null && customer != null
+                    && shown.stream().noneMatch(review -> review.customerId() == customer.customerId()));
+            edit.setEnabled(false);
+            delete.setEnabled(false);
+        };
+        write.addActionListener(event -> perform(() -> {
+            openReviewForm(book, null);
+            reload.run();
+        }));
+        edit.addActionListener(event -> perform(() -> {
+            openReviewForm(book, shown.get(selectedRow(reviews, "Select a review.")));
+            reload.run();
+        }));
+        delete.addActionListener(event -> perform(() -> {
+            Review selected = shown.get(selectedRow(reviews, "Select a review."));
+            if (confirm("Delete this review?", "Delete review")) {
+                backend.reviews.deleteReview(customer, selected.reviewId());
+                reload.run();
+            }
+        }));
+        JPanel actions = bar(write, edit, delete);
+        JPanel content = new JPanel(new BorderLayout(0, 8));
+        content.add(summary, BorderLayout.NORTH);
+        content.add(scroll, BorderLayout.CENTER);
+        content.add(actions, BorderLayout.SOUTH);
+        edit.setVisible(customer != null);
+        delete.setVisible(customer != null);
+        reviews.getSelectionModel().addListSelectionListener(event -> {
+            int viewRow = reviews.getSelectedRow();
+            boolean selected = customer != null && viewRow >= 0;
+            boolean owner = selected && shown.get(reviews.convertRowIndexToModel(viewRow)).customerId()
+                    == customer.customerId();
+            edit.setEnabled(owner);
+            delete.setEnabled(owner || (selected && customer.isAdmin()));
+        });
+        reload.run();
+        JOptionPane.showMessageDialog(this, content,
+                book == null ? "My reviews" : "Reviews for " + book.title(), JOptionPane.PLAIN_MESSAGE);
+    }
+
+    private List<Review> reviewRows(Book book) {
+        return book == null ? backend.reviews.myReviews(customer) : backend.reviews.reviewsForBook(book.bookId());
+    }
+
+    private void populateReviews(Book book, JTable table, JLabel summary, List<Review> rows) {
+        var data = model(table);
+        data.setRowCount(0);
+        for (Review review : rows) {
+            data.addRow(new Object[]{book == null ? review.bookTitle() : review.customerName(),
+                    review.rating() + "/5", review.comment(), review.reviewDate()});
+        }
+        summary.setText(rows.isEmpty() ? "No reviews yet"
+                : book == null ? rows.size() + " review(s)"
+                : String.format("Average rating %.1f/5  ·  %d review(s)",
+                        rows.stream().mapToInt(Review::rating).average().orElse(0), rows.size()));
+    }
+
+    private void openReviewForm(Book book, Review review) {
+        var rating = new JSpinner(new SpinnerNumberModel(review == null ? 5 : review.rating(), 1, 5, 1));
+        var comment = new JTextArea(review == null ? "" : review.comment(), 4, 28);
+        comment.setLineWrap(true);
+        comment.setWrapStyleWord(true);
+        JPanel fields = stack(bar(new JLabel("Rating (1–5)"), rating), new JScrollPane(comment));
+        while (confirm(fields, "Save review")) {
+            try {
+                int stars = spinnerValue(rating);
+                if (review == null) backend.reviews.addReview(customer, book.bookId(), stars, comment.getText());
+                else backend.reviews.updateReview(customer, review.reviewId(), stars, comment.getText());
+                return;
+            } catch (BookstoreException ex) {
+                error(ex.getMessage());
+            }
+        }
+    }
+
+    private void perform(Runnable task) {
+        if (backend == null) {
+            error("The bookstore database is not ready. Wait for the catalog to load.");
+            return;
+        }
+        try {
+            task.run();
+        } catch (BookstoreException ex) {
+            error(ex.getMessage());
+        }
+    }
+
+    private JButton action(String name, Runnable task) {
+        JButton button = new JButton(name);
+        button.addActionListener(event -> perform(task));
+        return button;
+    }
+
+    private void showCard(String name) {
+        ((CardLayout) mainPanel.getLayout()).show(mainPanel, name);
+    }
+
+    private void info(String message) {
+        JOptionPane.showMessageDialog(this, message, "Bookstore", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void error(String message) {
+        JOptionPane.showMessageDialog(this, message, "Bookstore", JOptionPane.ERROR_MESSAGE);
+    }
+
+    private boolean confirm(Object message, String title) {
+        return JOptionPane.showConfirmDialog(this, message, title, JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.PLAIN_MESSAGE) == JOptionPane.OK_OPTION;
+    }
+
+    private static int spinnerValue(JSpinner spinner) {
+        try {
+            spinner.commitEdit();
+            return (Integer) spinner.getValue();
+        } catch (java.text.ParseException ex) {
+            throw new BookstoreException("Enter a whole number within the allowed range.");
+        }
+    }
+
+    private static int selectedRow(JTable table, String message) {
+        int row = table.getSelectedRow();
+        if (row < 0) throw new BookstoreException(message);
+        return table.convertRowIndexToModel(row);
+    }
+
+    private static DefaultTableModel model(JTable table) {
+        return (DefaultTableModel) table.getModel();
+    }
+
+    private static void table(JTable table, String... headers) {
+        table.setModel(new DefaultTableModel(headers, 0) {
+            @Override public boolean isCellEditable(int row, int column) { return false; }
+        });
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        table.setFillsViewportHeight(true);
+    }
+
+    private static JPanel bar(Component... controls) {
+        JPanel panel = new JPanel();
+        for (Component control : controls) panel.add(control);
+        return panel;
+    }
+
+    private static JPanel stack(Component... parts) {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        for (Component part : parts) panel.add(part);
+        return panel;
+    }
+
+    private static JPanel form(JButton submit, Object... fieldPairs) {
+        JPanel grid = new JPanel(new GridLayout(0, 2, 8, 8));
+        for (int i = 0; i < fieldPairs.length; i += 2) {
+            JLabel label = new JLabel((String) fieldPairs[i]);
+            Component input = (Component) fieldPairs[i + 1];
+            label.setLabelFor(input);
+            grid.add(label);
+            grid.add(input);
+        }
+        return stack(grid, bar(submit));
+    }
+
+    private static void screen(JPanel panel, Component top, Component center, Component bottom) {
+        panel.removeAll();
+        panel.setLayout(new BorderLayout(6, 6));
+        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        panel.add(top, BorderLayout.NORTH);
+        panel.add(center, BorderLayout.CENTER);
+        if (bottom != null) panel.add(bottom, BorderLayout.SOUTH);
     }
 
     /**
@@ -786,45 +1256,39 @@ public class BookStoreUI extends javax.swing.JFrame {
     }//GEN-LAST:event_bookCatToShopCartButtonActionPerformed
 
     private void logInButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_logInButtonActionPerformed
-        try{
-            BookstoreBackend backend = BookstoreBackend.open("bookstore.db");
-            String email = emailTextFieldLogin.getText();
-            String password = passwordTextField.getText();
-            
-            currentUser = backend.auth.login(email, password);
-            
-            userLoggedIn();
-            if (currentUser.isAdmin()){
-                bookCatToRegisterAdmin.setVisible(true);
-                signUpButton.setText("Register Admin");
+        perform(() -> {
+            char[] password = loginPassword.getPassword();
+            try {
+                customer = backend.auth.login(usernameTextField.getText(), new String(password));
+                usernameTextField.setText("");
+                updateSession();
+                showCard("bookCatalog");
+            } finally {
+                Arrays.fill(password, '\0');
+                loginPassword.setText("");
             }
-        }
-        
-        catch(BookstoreException ex){
-            emailTextFieldLogin.setBorder(invalidBorder);
-            passwordTextField.setBorder(invalidBorder);
-            loginWarningLabel.setVisible(true);
-            loginWarningLabel.setText(ex.getMessage());
-        }
-        
-        catch(Exception ex){
-                logger.log(java.util.logging.Level.SEVERE, "Could not log in", ex.getCause());
-                    JOptionPane.showMessageDialog(BookStoreUI.this,
-                            "Could not log in. " + ex.getCause().getMessage(),
-                            "Log In error", JOptionPane.ERROR_MESSAGE);
-            }
+        });
     }//GEN-LAST:event_logInButtonActionPerformed
 
     private void submitOrderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_submitOrderActionPerformed
-        card.show(mainPanel, "order");   
+        perform(() -> {
+            if (!requireLogin()) return;
+            refreshCart();
+            if (!submitOrder.isEnabled()) {
+                throw new BookstoreException("Check your cart and available stock before checkout.");
+            }
+            addressTextField.setText(customer.shippingAddress());
+            saveAddressCheck.setSelected(false);
+            showCard("order");
+        });
     }//GEN-LAST:event_submitOrderActionPerformed
 
     private void saveAddressCheckActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveAddressCheckActionPerformed
-        // TODO add your handling code here:
+        // Checkout reads the checkbox after the order is placed.
     }//GEN-LAST:event_saveAddressCheckActionPerformed
 
     private void addressTextFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addressTextFieldActionPerformed
-        // TODO add your handling code here:
+        purchaseBooksButton.requestFocusInWindow();
     }//GEN-LAST:event_addressTextFieldActionPerformed
 
     private void bookCatToLogInActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bookCatToLogInActionPerformed
@@ -832,42 +1296,35 @@ public class BookStoreUI extends javax.swing.JFrame {
     }//GEN-LAST:event_bookCatToLogInActionPerformed
 
     private void signUpButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_signUpButtonActionPerformed
-        if (signUpPasswordsMatch){
-            try{
-                BookstoreBackend backend = BookstoreBackend.open("bookstore.db");
-                String name = usernameTextField1.getText();
-                String email = emailTextField.getText();
-                String password = passwordTextField1.getText();
-                
-                if(currentUser != null && currentUser.isAdmin())
-                    backend.auth.registerAdmin(currentUser, name, email, password, name);
-                else
-                    currentUser = backend.auth.register(name, email, password, ""); //create a new customer, don't set address until they make an order
-                
-                signUpButton.setText("Sign Up"); //reset from admin version
-                userLoggedIn();
+        perform(() -> {
+            char[] password = signupPassword.getPassword();
+            char[] confirmation = confirmPassword.getPassword();
+            try {
+                if (!Arrays.equals(password, confirmation)) {
+                    throw new BookstoreException("Passwords must match.");
+                }
+                customer = backend.auth.register(signupName.getText(), usernameTextField1.getText(),
+                        new String(password), signupAddress.getText());
+                signupName.setText("");
+                usernameTextField1.setText("");
+                signupAddress.setText("");
+                updateSession();
+                showCard("bookCatalog");
+            } finally {
+                Arrays.fill(password, '\0');
+                Arrays.fill(confirmation, '\0');
+                signupPassword.setText("");
+                confirmPassword.setText("");
             }
-            
-            catch(BookstoreException ex){
-                statusWarningLabel.setVisible(true);
-                statusWarningLabel.setText(ex.getMessage());
-            }
-            
-            catch(Exception ex){
-                logger.log(java.util.logging.Level.SEVERE, "Could not register new user", ex.getCause());
-                    JOptionPane.showMessageDialog(BookStoreUI.this,
-                            "Could not register a new user. " + ex.getCause().getMessage(),
-                            "Sign Up error", JOptionPane.ERROR_MESSAGE);
-            }
-        }
+        });
     }//GEN-LAST:event_signUpButtonActionPerformed
 
     private void passwordTextField2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_passwordTextField2ActionPerformed
-        // TODO add your handling code here:
+        signUpButtonActionPerformed(evt);
     }//GEN-LAST:event_passwordTextField2ActionPerformed
 
     private void usernameTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_usernameTextField1ActionPerformed
-        // TODO add your handling code here:
+        signupAddress.requestFocusInWindow();
     }//GEN-LAST:event_usernameTextField1ActionPerformed
 
     private void accOrdersToBookCatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_accOrdersToBookCatActionPerformed
@@ -875,10 +1332,13 @@ public class BookStoreUI extends javax.swing.JFrame {
     }//GEN-LAST:event_accOrdersToBookCatActionPerformed
 
     private void loginToBookCatActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_loginToBookCatActionPerformed
+        loginPassword.setText("");
         card.show(mainPanel, "bookCatalog");   
     }//GEN-LAST:event_loginToBookCatActionPerformed
 
     private void signUpToBookCat1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_signUpToBookCat1ActionPerformed
+        signupPassword.setText("");
+        confirmPassword.setText("");
         card.show(mainPanel, "bookCatalog");   
     }//GEN-LAST:event_signUpToBookCat1ActionPerformed
 
@@ -887,7 +1347,11 @@ public class BookStoreUI extends javax.swing.JFrame {
     }//GEN-LAST:event_orderToBookCatActionPerformed
 
     private void bookCatToAccountOrdersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bookCatToAccountOrdersActionPerformed
-        card.show(mainPanel, "accountOrders");   
+        perform(() -> {
+            if (!requireLogin()) return;
+            refreshOrders();
+            showCard("accountOrders");
+        });
     }//GEN-LAST:event_bookCatToAccountOrdersActionPerformed
 
     private void bookCatToSignUpOrSignOutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bookCatToSignUpOrSignOutActionPerformed
