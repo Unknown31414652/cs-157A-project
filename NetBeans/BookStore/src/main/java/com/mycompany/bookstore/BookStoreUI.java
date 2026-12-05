@@ -4,6 +4,13 @@
  */
 package com.mycompany.bookstore;
 
+import com.mycompany.bookstore.backend.BookstoreBackend;
+import com.mycompany.bookstore.backend.model.Book;
+import java.util.List;
+import java.util.concurrent.ExecutionException;
+import javax.swing.JOptionPane;
+import javax.swing.SwingWorker;
+
 /**
  *
  * @author Wayfleh
@@ -20,6 +27,34 @@ public class BookStoreUI extends javax.swing.JFrame {
      */
     public BookStoreUI() {
         initComponents();
+        loadCatalog();
+    }
+
+    private void loadCatalog() {
+        CatalogTableModel tableModel = new CatalogTableModel();
+        jTable2.setModel(tableModel);
+        SwingWorker<List<Book>, Void> worker = new SwingWorker<>() {
+            @Override
+            protected List<Book> doInBackground() throws Exception {
+                BookstoreBackend backend = BookstoreBackend.open("bookstore.db");
+                return backend.catalog.listBooks();
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    tableModel.setBooks(get());
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                } catch (ExecutionException ex) {
+                    logger.log(java.util.logging.Level.SEVERE, "Could not load catalog", ex.getCause());
+                    JOptionPane.showMessageDialog(BookStoreUI.this,
+                            "Could not load the book catalog. " + ex.getCause().getMessage(),
+                            "Catalog error", JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        };
+        worker.execute();
     }
 
     /**
