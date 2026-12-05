@@ -14,6 +14,10 @@ final class CatalogTableModel extends AbstractTableModel {
         fireTableDataChanged();
     }
 
+    Book bookAt(int row) {
+        return books.get(row);
+    }
+
     @Override
     public int getRowCount() {
         return books.size();
