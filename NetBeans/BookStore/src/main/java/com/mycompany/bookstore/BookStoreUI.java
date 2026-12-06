@@ -54,6 +54,10 @@ public class BookStoreUI extends javax.swing.JFrame {
     private JButton logout;
     private JButton cancelOrder;
     private JButton changeOrderStatus;
+    private JButton addBook;
+    private JButton editBook;
+    private JButton deleteBook;
+    private boolean refreshingGenres = false;
 
     /**
      * Creates new form BookStoreUI
@@ -76,7 +80,7 @@ public class BookStoreUI extends javax.swing.JFrame {
                 try {
                     backend = get();
                     perform(() -> {
-                        backend.catalog.genres().forEach(genreFilter::addItem);
+                        refreshCatalogGenres();
                         refreshCatalog();
                     });
                 } catch (InterruptedException ex) {
@@ -99,7 +103,7 @@ public class BookStoreUI extends javax.swing.JFrame {
         jTable2.setFillsViewportHeight(true);
         searchField.addActionListener(event -> perform(this::refreshCatalog));
         genreFilter.addActionListener(event -> {
-            if (backend != null) perform(this::refreshCatalog);
+            if (backend != null && !refreshingGenres) perform(this::refreshCatalog);
         });
         JButton reset = action("Clear", () -> {
             searchField.setText("");
@@ -117,13 +121,44 @@ public class BookStoreUI extends javax.swing.JFrame {
             updateSession();
         });
         bookCatToAccountReviews.setText("My reviews");
-        bookCatToAccountReviews.addActionListener(event -> perform(() -> showReviews(null)));
+        bookCatToAccountReviews.addActionListener(event -> perform(() -> showReviews(null)));bookCatToAccountReviews.setText("My reviews");
+        bookCatToAccountReviews.addActionListener(
+                event -> perform(() -> showReviews(null)));
+
+        // ADDED: Initialize catalog management buttons
+        addBook = action("Add Book", this::addCatalogBook);
+        editBook = action("Edit Selected", this::editCatalogBook);
+        deleteBook = action("Delete Selected", this::deleteCatalogBook);
+
+        // ADDED: Disable edit/delete until a row is selected
+        editBook.setEnabled(false);
+        deleteBook.setEnabled(false);
+
+        // ADDED: Listen for changes in row selection
+        jTable2.getSelectionModel().addListSelectionListener(event -> {
+            updateCatalogButtons();
+        });
+
+        // MODIFIED: Include catalog management buttons
         screen(bookCatalog, stack(
-                bar(sessionStatus, bookCatToLogIn, bookCatToSignUp, logout,
-                        bookCatToAccountOrders, bookCatToAccountReviews, bookCatToShopCartButton),
-                bar(new JLabel("Search"), searchField, genreFilter, action("Search", this::refreshCatalog), reset)),
-                jScrollPane2, bar(catalogStatus, action("Add to cart", this::addBookToCart),
-                        action("Book reviews", () -> showReviews(selectedBook()))));
+                bar(sessionStatus, bookCatToLogIn, bookCatToSignUp,
+                        logout, bookCatToAccountOrders,
+                        bookCatToAccountReviews, bookCatToShopCartButton),
+
+                bar(new JLabel("Search"), searchField, genreFilter,
+                        action("Search", this::refreshCatalog), reset)),
+
+                jScrollPane2,
+
+                stack(
+                        bar(catalogStatus,
+                                action("Add to cart", this::addBookToCart),
+                                action("Book reviews",
+                                        () -> showReviews(selectedBook()))),
+
+                        // ADDED: Catalog management button row
+                        bar(addBook, editBook, deleteBook)
+        ));
 
         table(jTable3, "Title", "Quantity", "Unit price", "Subtotal");
         table(jTable5, "Title", "Quantity", "Unit price", "Subtotal");
@@ -176,17 +211,39 @@ public class BookStoreUI extends javax.swing.JFrame {
         catalog.setBooks(backend.catalog.search(searchField.getText(), genre));
         catalogStatus.setText(catalog.getRowCount() == 0 ? "No matching books"
                 : catalog.getRowCount() + (catalog.getRowCount() == 1 ? " book" : " books"));
+        jTable2.clearSelection();
+      updateCatalogButtons();
     }
 
     private void updateSession() {
         boolean signedIn = customer != null;
         boolean admin = signedIn && customer.isAdmin();
-        sessionStatus.setText(signedIn ? customer.name() + (admin ? " (Admin)" : "") : "Browsing as guest");
+
+        sessionStatus.setText(signedIn
+                ? customer.name() + (admin ? " (Admin)" : "")
+                : "Browsing as guest");
+
         logout.setVisible(signedIn);
         bookCatToLogIn.setVisible(!signedIn);
         bookCatToSignUp.setVisible(!signedIn);
         changeOrderStatus.setVisible(admin);
         cancelOrder.setVisible(signedIn && !admin);
+
+        // ADDED: Catalog management permissions
+        updateCatalogButtons();
+    }
+    
+    private void updateCatalogButtons() {
+        boolean admin = customer != null && customer.isAdmin();
+        boolean selected = jTable2.getSelectedRow() >= 0;
+
+        addBook.setVisible(admin);
+        editBook.setVisible(admin);
+        deleteBook.setVisible(admin);
+
+        addBook.setEnabled(admin);
+        editBook.setEnabled(admin && selected);
+        deleteBook.setEnabled(admin && selected);
     }
 
     private boolean requireLogin() {
@@ -195,9 +252,197 @@ public class BookStoreUI extends javax.swing.JFrame {
         showCard("login");
         return false;
     }
+    
+    private void requireAdmin() {
+        if (customer == null || !customer.isAdmin()) {
+            throw new BookstoreException(
+                    "Administrator privileges are required.");
+        }
+    }
 
     private Book selectedBook() {
         return catalog.bookAt(selectedRow(jTable2, "Select a book from the catalog."));
+    }
+    
+    private void addCatalogBook() {
+        requireAdmin();
+        openBookForm(null);
+    }
+    
+    private void editCatalogBook() {
+        requireAdmin();
+        openBookForm(selectedBook());
+    }
+    
+    private void deleteCatalogBook() {
+        requireAdmin();
+
+        Book book = selectedBook();
+
+        if (confirm(
+                "Are you sure you want to delete \"" 
+                        + book.title() + "\" from the catalog?",
+                "Delete book")) {
+
+            backend.catalog.deleteBook(customer, book.bookId());
+
+            refreshCatalogGenres();
+            refreshCatalog();
+            refreshCart();
+
+            info("Book successfully deleted.");
+        }
+    }
+    
+    // ADDED: Shared dialog for adding and editing books
+    private void openBookForm(Book book) {
+        requireAdmin();
+
+        boolean editing = book != null;
+
+        JTextField isbn = new JTextField(
+                editing ? String.valueOf(book.isbn()) : "", 20);
+
+        JTextField title = new JTextField(
+                editing ? book.title() : "", 20);
+
+        JTextField authors = new JTextField(
+            editing ? book.authorsText() : "", 20);
+
+        JTextField genre = new JTextField(
+                editing ? book.genre() : "", 20);
+
+        JTextField price = new JTextField(
+                editing
+                        ? java.math.BigDecimal.valueOf(
+                                book.priceCents(), 2).toPlainString()
+                        : "0.00", 20);
+
+        JSpinner stock = new JSpinner(new SpinnerNumberModel(
+                editing ? book.stockQuantity() : 0,
+                0,
+                Integer.MAX_VALUE,
+                1));
+
+        // Construct the dialog's input fields
+        JPanel fields = new JPanel(new GridLayout(0, 2, 8, 8));
+
+        fields.add(new JLabel("ISBN"));
+        fields.add(isbn);
+
+        fields.add(new JLabel("Title"));
+        fields.add(title);
+
+        fields.add(new JLabel("Authors (comma-separated: i.e. 'name1, name2')"));
+        fields.add(authors);
+
+        fields.add(new JLabel("Genre"));
+        fields.add(genre);
+
+        fields.add(new JLabel("Price ($)"));
+        fields.add(price);
+
+        fields.add(new JLabel("Quantity in stock"));
+        fields.add(stock);
+
+        // Continue prompting if invalid information is entered
+        while (confirm(fields, editing ? "Edit book" : "Add book")) {
+            try {
+                String bookISBN = isbn.getText().strip();
+                String bookTitle = title.getText().strip();
+                List<String> bookAuthors =
+                    Book.parseAuthors(authors.getText());
+                String bookGenre = genre.getText().strip();
+
+                // Validate required fields
+                if (bookISBN.isEmpty()
+                        || bookTitle.isEmpty()
+                        || bookAuthors.isEmpty()
+                        || bookGenre.isEmpty()) {
+
+                    throw new BookstoreException(
+                            "All book fields must be filled in.");
+                }
+
+                // Convert the price from dollars to cents
+                int priceCents = new java.math.BigDecimal(
+                        price.getText().strip())
+                        .movePointRight(2)
+                        .intValueExact();
+
+                if (priceCents < 0) {
+                    throw new BookstoreException(
+                            "Price cannot be negative.");
+                }
+
+                int quantity = spinnerValue(stock);
+
+                if (editing) {
+                    // Update an existing book
+                    backend.catalog.updateBook(
+                            customer,
+                            book.bookId(),
+                            bookISBN,
+                            bookTitle,
+                            bookAuthors,
+                            bookGenre,
+                            priceCents,
+                            quantity);
+
+                } else {
+                    // Insert a new book
+                    backend.catalog.addBook(
+                            customer,
+                            bookISBN,
+                            bookTitle,
+                            bookAuthors,
+                            bookGenre,
+                            priceCents,
+                            quantity);
+                }
+
+                // Refresh affected screens
+                refreshCatalogGenres();
+                refreshCatalog();
+                refreshCart();
+
+                info(editing
+                        ? "Book successfully updated."
+                        : "Book successfully added.");
+
+                return;
+
+            } catch (NumberFormatException | ArithmeticException ex) {
+                error("Enter a valid price with at most two decimal places.");
+
+            } catch (BookstoreException ex) {
+                error(ex.getMessage());
+            }
+        }
+    }
+    
+    private void refreshCatalogGenres() {
+        Object previousGenre = genreFilter.getSelectedItem();
+
+        refreshingGenres = true;
+
+        try {
+            genreFilter.removeAllItems();
+            genreFilter.addItem("All genres");
+
+            backend.catalog.genres().forEach(genreFilter::addItem);
+
+            genreFilter.setSelectedIndex(0);
+
+            for (int i = 0; i < genreFilter.getItemCount(); i++) {
+                if (genreFilter.getItemAt(i).equals(previousGenre)) {
+                    genreFilter.setSelectedIndex(i);
+                    break;
+                }
+            }
+        } finally {
+            refreshingGenres = false;
+        }
     }
 
     private void addBookToCart() {
