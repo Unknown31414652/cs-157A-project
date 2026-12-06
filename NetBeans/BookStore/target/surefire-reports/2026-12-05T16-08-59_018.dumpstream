@@ -1,4 +1,4 @@
-# Created at 2026-12-05T14:47:20.529
+# Created at 2026-12-05T16:08:59.228
 Boot Manifest-JAR contains absolute paths in classpath 'E:\Documents\GitHub\cs-157A-project\NetBeans\BookStore\target\test-classes'
 Hint: <argLine>-Djdk.net.URLClassPath.disableClassPathURLCheck=true</argLine>
 'other' has different root

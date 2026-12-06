@@ -43,9 +43,9 @@ public final class BookstoreBackend {
     public static BookstoreBackend open(String dbFile) throws SQLException, IOException {
         boolean isNew = !Files.exists(Path.of(dbFile));
         Database db = new Database(dbFile);
-        db.runScript("/sql/schema.sql"); // CREATE TABLE IF NOT EXISTS: safe every time
+        db.runScript("/sql/create_schema.sql"); // CREATE TABLE IF NOT EXISTS: safe every time
         if (isNew) {
-            db.runScript("/sql/sample_data.sql");
+            db.runScript("/sql/initialize_data.sql");
         }
         return new BookstoreBackend(db);
     }
