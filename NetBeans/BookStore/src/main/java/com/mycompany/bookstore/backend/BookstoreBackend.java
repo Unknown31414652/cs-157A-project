@@ -20,7 +20,7 @@ import java.sql.SQLException;
  *   List<Book> books = app.catalog.search("tolkien", "");
  *
  * If the database file doesn't exist yet, it is created from
- * src/main/resources/sql/schema.sql and filled with sql/sample_data.sql.
+ * src/main/resources/sql/create_schema.sql and filled with sql/initialize_data.sql.
  */
 public final class BookstoreBackend {
 

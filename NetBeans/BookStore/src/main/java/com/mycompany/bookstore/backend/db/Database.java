@@ -30,7 +30,7 @@ public final class Database {
     }
 
     /**
-     * Runs a .sql file packaged in src/main/resources (e.g. "/sql/schema.sql").
+     * Runs a .sql file packaged in src/main/resources (e.g. "/sql/create_schema.sql").
      * Statements are separated by semicolons; -- comments are allowed.
      */
     public void runScript(String resourcePath) throws SQLException, IOException {

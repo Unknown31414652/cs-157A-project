@@ -12,8 +12,8 @@ src/main/java/com/mycompany/bookstore/backend/
   service/               application logic, transactions, validation, role checks
   Demo.java              console walkthrough (right-click > Run File)
 src/main/resources/sql/
-  schema.sql             the 7 tables from the ER diagram (all NOT NULL)
-  sample_data.sql        15+ rows per table
+  create_schema.sql      the 7 tables from the ER diagram (all NOT NULL)
+  initialize_data.sql    15+ rows per table
 src/test/java/com/mycompany/bookstore/backend/BackendTest.java   35 checks (right-click > Run File)
 ```
 
